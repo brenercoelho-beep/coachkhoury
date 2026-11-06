@@ -87,19 +87,30 @@ export function createHeroIntroMotion(root: HTMLElement, { onVisibilityChange, o
         )
         // 6. O contorno fecha o selo e o conjunto avança um pouco: a profundidade vem da escala.
         .fromTo(q('[data-intro="logo"]'), { scale: 0.955 }, { scale: 1, duration: 2.8, ease: "power2.out" }, 6.8)
-        .fromTo(q('[data-intro-layer="outline"]'), { opacity: 0 }, { opacity: 1, duration: 1.6, ease: "power2.out" }, 7.2)
         .to(q('[data-intro="glow"]'), { opacity: 0.35, duration: 1.8, ease: "sine.inOut" }, 7.2);
+      // Contorno é opcional (o logo atual não tem). Termina antes do tween acima: a duração não muda sem ele.
+      const outline = q('[data-intro-layer="outline"]');
+      if (outline.length) build.fromTo(outline, { opacity: 0 }, { opacity: 1, duration: 1.6, ease: "power2.out" }, 7.2);
 
       // Fim do último tween de formação: a partir daqui o logo está completo e o cabeçalho pode entrar.
       const formedAt = build.duration();
       // 7. Pausa: a composição fica parada por um trecho antes de o conteúdo chegar.
       build.to({}, { duration: 1 });
 
+      // Brilho nas anilhas quando o logo termina de se formar: um pulso em tempo real (não preso ao scroll),
+      // curto e só na ida, para não piscar a cada vaivém do scroll em torno do fim.
+      const plateGlow = gsap
+        .timeline({ paused: true })
+        .to(q('[data-intro="plate-glow"]'), { opacity: 0.55, duration: 0.45, ease: "power2.out" })
+        .to(q('[data-intro="plate-glow"]'), { opacity: 0, duration: 0.9, ease: "power2.in" });
+
       let formed = false;
       onFormedChange(false);
       build.eventCallback("onUpdate", () => {
         const now = build.time() >= formedAt;
-        if (now !== formed) onFormedChange((formed = now));
+        if (now === formed) return;
+        onFormedChange((formed = now));
+        if (now && !plateGlow.isActive()) plateGlow.restart();
       });
 
       // Afastamento lento do vídeo (desktop) em sentido oposto ao logo, separando os planos.
@@ -154,6 +165,7 @@ export function createHeroIntroMotion(root: HTMLElement, { onVisibilityChange, o
         .fromTo(q('[data-intro="shade"]'), { opacity: 0 }, { opacity: 0.6, ease: "none" }, 0);
 
       return () => {
+        plateGlow.kill();
         gsap.ticker.remove(follow);
         delete root.dataset.state;
       };

@@ -6,9 +6,6 @@ import type { HeroIntro as HeroIntroContent } from "@/content/types";
 
 type VideoState = "off" | "playing" | "paused";
 
-/** Ordem de pintura do SVG original: contorno, barra, COACH, KHOURY. */
-const layerOrder = ["outline", "symbol", "title", "name"] as const;
-
 function prefersLightData() {
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
   return connection?.saveData === true;
@@ -183,13 +180,22 @@ export function HeroIntro({ intro, children, backdrop }: HeroIntroProps) {
             style={{ aspectRatio: `${viewWidth} / ${viewHeight}` }}
           >
             <div data-intro="glow" className="intro-glow absolute" />
-            {layerOrder.map((role) => (
+            {intro.logo.layers.map(({ role, ids }) => (
               <div key={role} data-intro-layer={role} className="absolute inset-0">
-                <svg viewBox={intro.logo.viewBox} className="size-full" focusable="false">
-                  <use href={`${intro.logo.src}#${intro.logo.layers[role]}`} />
+                <svg viewBox={intro.logo.viewBox} fillRule={intro.logo.fillRule} clipRule={intro.logo.fillRule} className="size-full" focusable="false">
+                  {ids.map((id) => (
+                    <use key={id} href={`${intro.logo.src}#${id}`} />
+                  ))}
                 </svg>
               </div>
             ))}
+            {intro.logo.glowId && (
+              <div data-intro="plate-glow" className="intro-plate-glow absolute inset-0">
+                <svg viewBox={intro.logo.viewBox} fillRule={intro.logo.fillRule} clipRule={intro.logo.fillRule} className="size-full" focusable="false">
+                  <use href={`${intro.logo.src}#${intro.logo.glowId}`} />
+                </svg>
+              </div>
+            )}
           </div>
         </div>
 

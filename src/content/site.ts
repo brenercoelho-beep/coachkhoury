@@ -104,10 +104,16 @@ export const site: SiteContent = {
         poster: { src: "/videos/khoury-background-poster.webp", width: 1280, height: 720, alt: "" },
       },
       logo: {
-        src: "/brand/coach-khoury-logo-animation.svg",
-        // O grupo do arquivo aplica translate(-14.816666, -121.70833); o viewBox já o compensa.
-        viewBox: "14.816666 121.70833 170.86127 91.595711",
-        layers: { outline: "path11", symbol: "path12", title: "path13", name: "path14" },
+        src: "/brand/logo-coach-khoury-halteres-vermelhos.svg",
+        viewBox: "6468 -13654 15078 8089",
+        fillRule: "evenodd",
+        // Ordem de pintura do arquivo: letras embaixo, barra por cima. Este logo não tem contorno (outline).
+        layers: [
+          { role: "title", ids: ["letras-1"] },
+          { role: "name", ids: ["letras-2"] },
+          { role: "symbol", ids: ["barra-vermelho", "barra-contorno"] },
+        ],
+        glowId: "barra-vermelho",
       },
       labels: {
         scrollCue: "Role para entrar",

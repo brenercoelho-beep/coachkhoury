@@ -97,6 +97,12 @@ export type HeroMedia =
  * Abertura cinematográfica do hero: vídeo atmosférico de fundo e o logo montado camada a camada
  * conforme o scroll. Opcional; sem ela o hero abre direto no título.
  */
+/**
+ * Papel de cada camada na montagem do logo (hero-intro-motion.ts):
+ * symbol (barra) → name (palavra de baixo) → title (palavra de cima) → outline (contorno, opcional).
+ */
+export type HeroIntroLayerRole = "symbol" | "name" | "title" | "outline";
+
 export interface HeroIntro {
   /** Vídeo decorativo, mudo, em loop (também no celular); o pôster cobre o carregamento e o movimento reduzido. */
   video: { src: string; type: string; poster: ImageAsset };
@@ -105,8 +111,18 @@ export interface HeroIntro {
     src: string;
     /** viewBox no sistema de coordenadas dos paths (já descontado o transform do grupo, se houver). */
     viewBox: string;
-    /** Ids das camadas, na ordem de pintura do arquivo. A montagem segue symbol → name → title → outline. */
-    layers: { outline: string; symbol: string; title: string; name: string };
+    /**
+     * Regra de preenchimento declarada no <svg> raiz do arquivo. Estilos herdados do raiz não atravessam o
+     * `<use>`; sem repetir aqui, contornos com furos viram silhuetas sólidas. Padrão do SVG: "nonzero".
+     */
+    fillRule?: "nonzero" | "evenodd";
+    /**
+     * Camadas na ordem de pintura do arquivo. Cada uma reúne um ou mais ids que se movem juntos, como uma
+     * peça só (ex.: preenchimento e contorno da barra). Papel ausente = etapa sem efeito, mesmo timing.
+     */
+    layers: { role: HeroIntroLayerRole; ids: string[] }[];
+    /** Id da forma usada no brilho breve ao fim da montagem (ex.: preenchimento vermelho das anilhas). Opcional. */
+    glowId?: string;
   };
   labels: { scrollCue: string; pauseVideo: string; playVideo: string };
 }

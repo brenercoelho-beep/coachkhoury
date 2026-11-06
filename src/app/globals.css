@@ -294,6 +294,14 @@
   mix-blend-mode: screen;
 }
 
+/* Brilho breve nas anilhas ao fim da montagem: cópia desfocada da forma vermelha, por cima da barra. */
+.intro-plate-glow {
+  opacity: 0;
+  filter: blur(0.6rem);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
 .intro-video {
   opacity: 0;
   transition: opacity 1200ms var(--ease-out);
