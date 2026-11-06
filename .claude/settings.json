@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "ask": [
+      "Bash(npm install *)",
+      "Bash(npm i *)",
+      "Bash(npm ci *)",
+      "Bash(npm add *)",
+      "Bash(npm uninstall *)",
+      "Bash(npm update *)",
+      "Bash(pnpm install *)",
+      "Bash(pnpm add *)",
+      "Bash(yarn install *)",
+      "Bash(yarn add *)",
+      "Bash(npx create-next-app *)",
+      "Bash(npm create *)",
+      "Bash(npm init *)",
+      "Bash(pnpm create *)",
+      "Bash(yarn create *)",
+      "Bash(git init *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "PowerShell(npm install *)",
+      "PowerShell(npm i *)",
+      "PowerShell(npm ci *)",
+      "PowerShell(npm add *)",
+      "PowerShell(npm uninstall *)",
+      "PowerShell(npm update *)",
+      "PowerShell(pnpm install *)",
+      "PowerShell(pnpm add *)",
+      "PowerShell(yarn install *)",
+      "PowerShell(yarn add *)",
+      "PowerShell(npx create-next-app *)",
+      "PowerShell(npm create *)",
+      "PowerShell(npm init *)",
+      "PowerShell(pnpm create *)",
+      "PowerShell(yarn create *)",
+      "PowerShell(git init *)",
+      "PowerShell(git commit *)",
+      "PowerShell(git push *)"
+    ],
+    "deny": [
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "PowerShell(git push --force *)",
+      "PowerShell(git push -f *)"
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+# Dependências
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+
+# Build e cache
+build/
+dist/
+*.tsbuildinfo
+.turbo/
+.cache/
+.eslintcache
+
+# Testes
+coverage/
+playwright-report/
+test-results/
+
+# Variáveis de ambiente (segredos). Versionar somente o .env.example, sem valores reais.
+.env
+.env.*
+.env.local
+!.env.example
+
+# Deploy
+.netlify/
+.vercel/
+
+# Claude Code: preferências pessoais (settings.json do projeto É versionado)
+.claude/settings.local.json
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Certificados e chaves locais
+*.pem
+*.key
+
+# Vídeos e mídias originais (sem compressão): ficam fora do repositório.
+# Os originais dos depoimentos estão em ../originais-depoimentos/; só as versões comprimidas vão para public/.
+originais/
+originais-*/
+**/originais/
+*-original.mp4
+*.original.mp4
+*.mov
+*.MOV

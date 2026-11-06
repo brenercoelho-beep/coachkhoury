@@ -1,0 +1,574 @@
+import { pending } from "./pending.ts";
+import { PLANILHA_ARQUIVO, PLANILHA_NOME_DOWNLOAD } from "../config/planilha.ts";
+import type { SiteContent, StudentVideo } from "./types.ts";
+
+/*
+ * Depoimentos em vídeo (seção "Resultados reais"), na ordem do carrossel. Para adicionar um:
+ * 1. o .mp4 vai em public/videos/depoimentos/ (H.264 + AAC, com faststart);
+ * 2. capa na mesma proporção e tamanho do vídeo (.webp/.jpg/.png); sem arte própria, o primeiro quadro não preto:
+ *    ffmpeg -ss 1 -i nome.mp4 -frames:v 1 -c:v libwebp -quality 85 nome.webp
+ * 3. `width`/`height` do vídeo (ffprobe), que definem a proporção do slide (vertical ou horizontal).
+ * Os quatro atuais têm a fala legendada na própria imagem; um vídeo sem isso precisa de `captions: { src: ".vtt" }`.
+ */
+interface VideoEntry {
+  file: string;
+  name: string;
+  cover: string;
+  width: number;
+  height: number;
+}
+
+const depoimento = ({ file, name, cover, width, height }: VideoEntry): StudentVideo => ({
+  src: `/videos/depoimentos/${file}`,
+  type: "video/mp4",
+  width,
+  height,
+  poster: { src: `/videos/depoimentos/${cover}`, width, height, alt: "" },
+  captions: { openCaptions: true },
+  authorization: { writtenConsent: true, displayName: name },
+});
+
+const studentVideos: StudentVideo[] = [
+  { file: "debora-e-daniela.mp4", name: "Débora e Daniela", cover: "debora-e-daniela.webp", width: 720, height: 1280 },
+  { file: "marizia.mp4", name: "Marizia", cover: "marizia.webp", width: 720, height: 1280 },
+  { file: "gleice.mp4", name: "Gleice", cover: "gleice.webp", width: 720, height: 1280 },
+  { file: "fernanda.mp4", name: "Fernanda", cover: "fernanda.webp", width: 720, height: 1280 },
+].map(depoimento);
+
+/*
+ * Conteúdo do Coach Khoury.
+ * Fontes: identidade visual oficial (docs/identidade-visual/khoury.pdf) e briefing do cliente.
+ * Textos de copy são propostas iniciais a validar com o Coach; não contêm números, resultados
+ * ou promessas. Tudo que ainda não foi fornecido está marcado com `pending(...)`.
+ */
+export const site: SiteContent = {
+  locale: "pt-BR",
+
+  brand: {
+    name: "Coach Khoury",
+    themeColor: "#000000",
+    logo: { src: "/brand/coach-khoury-logo.svg", width: 742, height: 390, alt: "Coach Khoury" },
+    hashtags: ["TEAMKHOURY"],
+    hashtagArt: {
+      src: "/brand/team-khoury-hashtag.svg",
+      width: 340,
+      height: 148,
+      alt: "#TEAMKHOURY",
+    },
+    social: [
+      {
+        network: "instagram",
+        // Perfil informado pelo cliente em 2026-10-09 (substitui o @khoury_crossfit da peça de identidade).
+        handle: "@coachkhourytreinador",
+        url: "https://www.instagram.com/coachkhourytreinador/",
+      },
+    ],
+  },
+
+  seo: {
+    url: "https://coachkhoury.com",
+    title: "Coach Khoury | Personal trainer e programas de treino",
+    description:
+      "Treino sem enrolação para estética, saúde e alta performance. Acompanhamento particular com o Coach Khoury ou programas de treino estruturados.",
+    indexable: false,
+  },
+
+  contact: {
+    // Único ponto do número oficial (DDI + DDD + número): todos os CTAs de contato e o configurador leem daqui.
+    whatsapp: "5562981278294",
+    messages: {
+      personal:
+        "Olá, Coach Khoury! Vim pelo site e quero saber sobre o acompanhamento de personal particular.",
+      programs: "Olá, Coach Khoury! Vim pelo site e quero conhecer os programas de treino.",
+      general: "Olá, Coach Khoury! Vim pelo site e gostaria de conversar.",
+      tools: "Olá, Coach Khoury! Usei as ferramentas do site e quero conversar sobre meus próximos passos.",
+    },
+  },
+
+  navigation: [
+    { label: "Objetivos", href: "/#objetivos" },
+    { label: "Método", href: "/#metodo" },
+    { label: "Resultados", href: "/#resultados" },
+    { label: "Orçamento", href: "/#orcamento" },
+    { label: "Material gratuito", href: "/#material-gratuito" },
+  ],
+
+  headerCta: { label: "Falar com o Coach Khoury", intent: "general" },
+
+  hero: {
+    intro: {
+      video: {
+        src: "/videos/khoury-background.mp4",
+        type: "video/mp4",
+        // Frame do próprio vídeo (t = 3,9 s), extraído sem alterar o MP4.
+        poster: { src: "/videos/khoury-background-poster.webp", width: 1280, height: 720, alt: "" },
+      },
+      logo: {
+        src: "/brand/coach-khoury-logo-animation.svg",
+        // O grupo do arquivo aplica translate(-14.816666, -121.70833); o viewBox já o compensa.
+        viewBox: "14.816666 121.70833 170.86127 91.595711",
+        layers: { outline: "path11", symbol: "path12", title: "path13", name: "path14" },
+      },
+      labels: {
+        scrollCue: "Role para entrar",
+        pauseVideo: "Pausar vídeo de fundo",
+        playVideo: "Reproduzir vídeo de fundo",
+      },
+    },
+    eyebrow: "Coach Khoury",
+    titleLines: ["QUEM É BOM EM DESCULPAS,", "NÃO É BOM EM MAIS NADA."],
+    lead: "Treinamento para quem busca estética, saúde e alta performance. Escolha o acompanhamento particular com o Coach Khoury ou siga um programa de treino estruturado.",
+    primaryCta: { label: "ANTES E DEPOIS", href: "/#antes-e-depois" },
+    secondaryCta: { label: "PLANOS E VALORES", href: "/#orcamento" },
+    media: {
+      kind: "video",
+      src: "/media/khoury/video/khoury-training-web-8s.mp4",
+      type: "video/mp4",
+      width: 900,
+      height: 1600,
+      // Frame do próprio vídeo (t = 5,5 s), extraído sem alterar o MP4.
+      poster: { src: "/media/khoury/video/khoury-training-web-8s-poster.webp", width: 900, height: 1600, alt: "" },
+      labels: { pauseVideo: "Pausar vídeo", playVideo: "Reproduzir vídeo" },
+    },
+  },
+
+  objectives: {
+    id: "objetivos",
+    eyebrow: "Objetivos",
+    photo: {
+      src: "/media/khoury/images/khoury-training-01.webp",
+      width: 1600,
+      height: 2400,
+      alt: "",
+      position: { mobile: "55% 18%", desktop: "55% 28%" },
+    },
+    title: "É a saúde. A estética é uma consequência.",
+    items: [
+      {
+        title: "Saúde",
+        description:
+          "Para você que busca mais qualidade de vida e quer realizar suas tarefas diárias com tranquilidade e independência.",
+      },
+      {
+        title: "Grupos especiais",
+        description:
+          "Reabilitação ortopédica, reabilitação cardíaca, gestantes, idosos e pessoas que buscam uma recuperação mais rápida de suas lesões, com segurança e sem colocar a saúde em risco.",
+      },
+      {
+        title: "Estética",
+        description: "Para quem quer conquistar o tão desejado shape.",
+      },
+    ],
+  },
+
+  method: {
+    id: "metodo",
+    eyebrow: "Método Khoury",
+    // Musculação 03 (rosca com barra W, rosto no terço de cima). Também usada em Ferramentas, por pedido do cliente.
+    photo: {
+      src: "/media/khoury/images/khoury-musculacao-03.jpeg",
+      width: 1066,
+      height: 1600,
+      alt: "",
+      position: { mobile: "45% 14%", desktop: "45% 22%" },
+    },
+    title: "Como o trabalho é conduzido",
+    intro: "Cinco etapas, da primeira conversa às aulas. Cada uma orienta a seguinte.",
+    // Etapas fornecidas pelo cliente em 2026-10-09. A 03 deixa claro que não há diagnóstico médico.
+    steps: [
+      {
+        title: "Questionário de anamnese",
+        description:
+          "Coleta de informações sobre histórico de saúde, rotina, objetivos, experiência com exercícios e possíveis limitações, para orientar o planejamento individualizado.",
+      },
+      {
+        title: "Avaliação biomecânica",
+        description:
+          "Observação de movimentos, mobilidade e padrões de execução relevantes para orientar a escolha e a adaptação dos exercícios.",
+      },
+      {
+        title: "Avaliação de dados médicos",
+        description:
+          "Análise das informações de saúde fornecidas pelo aluno e de eventuais orientações de profissionais de saúde, considerando cuidados e limitações importantes para o treinamento. Não substitui avaliação nem diagnóstico médico.",
+      },
+      {
+        title: "Estruturação do programa",
+        description:
+          "Organização do treinamento de acordo com os objetivos, a experiência, a disponibilidade, a avaliação inicial e a progressão planejada.",
+      },
+      {
+        title: "Aplicação das aulas",
+        description:
+          "Execução orientada dos exercícios, correção da técnica, acompanhamento da evolução e ajustes do programa conforme a resposta ao treinamento.",
+      },
+    ],
+    stepLabels: {
+      heading: "Etapas do método",
+      step: "Etapa",
+      of: "de",
+      previous: "Etapa anterior",
+      next: "Próxima etapa",
+    },
+    cta: { label: "Falar com o Coach Khoury", intent: "personal" },
+  },
+
+  socialProof: {
+    id: "resultados",
+    eyebrow: "Prova social",
+    title: "Resultados reais, com autorização",
+    intro: "Histórias reais de alunas, contadas por elas.",
+    enabled: true,
+    disclaimer: "Resultados variam de pessoa para pessoa e dependem de fatores individuais.",
+    videos: studentVideos,
+  },
+
+  plans: {
+    // Âncora estável do item "Orçamento" do menu e do botão "Planos e valores" do hero.
+    id: "orcamento",
+    eyebrow: "Planos & experiências",
+    // Musculação 01 (rosca no cabo, câmera baixa; rosto em ~25% da altura).
+    photo: {
+      src: "/media/khoury/images/khoury-musculacao-01.jpeg",
+      width: 1066,
+      height: 1600,
+      alt: "",
+      position: { mobile: "40% 22%", desktop: "40% 28%" },
+    },
+    title: "Orçamento",
+    intro: "Você não está apenas escolhendo um plano. Você está construindo sua experiência de treino.",
+    stages: ["Método", "Formato", "Treino", "Plano", "Resultado"],
+    prompts: {
+      method: "Escolha como você quer treinar.",
+      service: "Como você quer ser acompanhado?",
+      spreadsheetType: "Escolha seu treinamento",
+      duration: "Escolha seu plano",
+      format: "Como você quer treinar?",
+      personalType: "Tipo de treino",
+      frequency: "Frequência",
+      location: "Onde você vai treinar?",
+      groupSize: "Quantas pessoas?",
+      result: "Sua experiência",
+    },
+    summaryLabels: {
+      method: "Método",
+      service: "Formato",
+      spreadsheetType: "Treino",
+      duration: "Plano",
+      format: "Formato",
+      personalType: "Treino",
+      frequency: "Frequência",
+      location: "Local",
+      academy: "Academia",
+      address: "Endereço",
+      distance: "Distância estimada",
+      groupSize: "Pessoas",
+    },
+    options: {
+      method: [
+        {
+          id: "spreadsheets",
+          eyebrow: "Método 01",
+          label: "Planilhas",
+          description: "Planilha geral ou planilha personalizada individual.",
+        },
+        {
+          id: "personal",
+          eyebrow: "Método 02",
+          label: "Personal presencial",
+          description: "Individual ou em small group. As planilhas estão incluídas.",
+        },
+      ],
+      service: [
+        { id: "general", label: "Planilha geral", description: "Uma estrutura organizada para sua rotina de treino." },
+        {
+          id: "custom",
+          label: "Planilha personalizada individual",
+          description: "Um programa estruturado individualmente para você.",
+        },
+      ],
+      spreadsheetType: [
+        { id: "strength", label: "Musculação" },
+        { id: "cross", label: "Cross training" },
+        { id: "hybrid", label: "Híbrida", description: "Musculação + cross training" },
+      ],
+      duration: [
+        { id: "4m", service: "general", label: "4 meses" },
+        { id: "8m", service: "general", label: "8 meses" },
+        { id: "monthly", service: "custom", label: "Mensal" },
+        { id: "quarterly", service: "custom", label: "Trimestral" },
+        { id: "semiannual", service: "custom", label: "Semestral" },
+      ],
+      format: [
+        { id: "individual", label: "Individual", description: "Atendimento exclusivo." },
+        { id: "small-group", label: "Small group", description: "Até 4 pessoas, com desconto progressivo." },
+      ],
+      personalType: [
+        { id: "strength", label: "Musculação" },
+        { id: "cross", label: "Cross training" },
+        { id: "hybrid", label: "Híbrido" },
+      ],
+      frequency: [
+        { id: "2x", label: "2x por semana" },
+        { id: "3x", label: "3x por semana" },
+        { id: "4x", label: "4x por semana" },
+      ],
+      location: [
+        { id: "box-khoury", label: "K30X CrossFit", description: "Box do Khoury", pricing: "base" },
+        { id: "other", label: "Outro box / academia", pricing: "distance" },
+      ],
+      groupSize: [
+        { id: "1", label: "01", people: 1, discountPercent: 0 },
+        { id: "2", label: "02", people: 2, discountPercent: 20 },
+        { id: "3", label: "03", people: 3, discountPercent: 25 },
+        { id: "4", label: "04", people: 4, discountPercent: 30 },
+      ],
+    },
+    // Tabela comercial fornecida pelo cliente (valores em reais). A modalidade não altera o preço.
+    pricing: {
+      spreadsheets: {
+        "4m": { amount: 99, perMonth: false },
+        "8m": { amount: 129, perMonth: false },
+        monthly: { amount: 300, perMonth: true },
+        quarterly: { amount: 275, perMonth: true },
+        semiannual: { amount: 250, perMonth: true },
+      },
+      personal: {
+        "box-khoury": { "2x": 720, "3x": 1240, "4x": 1620 },
+        other: { "2x": 900, "3x": 1400, "4x": 1850 },
+      },
+      // Outro box/academia (distância de carro até a K30X, 1 casa decimal): até 5 km sem acréscimo; depois, +R$ 100
+      // a cada 5 km iniciados, até 25 km. Acima de 25 km: ÚNICO lugar para mudar a regra (`aboveMax`).
+      distance: { freeUpToKm: 5, stepKm: 5, stepAmount: 100, maxKm: 25, aboveMax: "consult" },
+    },
+    location: {
+      // Ponto de partida oficial de toda distância (fornecido pelo cliente; não geocodificar).
+      origin: {
+        name: "K30X CrossFit",
+        address: "Av. Madrid, quadra 75 - lote 06 - St. Faiçalville, Goiânia - GO, 74350-730",
+        latitude: -16.7481242,
+        longitude: -49.3194995,
+      },
+      originTagline: "Box do Khoury",
+      originDistance: "Local do Khoury",
+      originDistanceLabel: "Distância",
+      originAliases: ["K30X"],
+      // Atendimento presencial fora da K30X: só nestas cidades (base de academias gerada por `npm run academias`).
+      serviceArea: { cities: ["Goiânia", "Aparecida de Goiânia", "Senador Canedo", "Trindade"], state: "GO" },
+      labels: {
+        eyebrow: "Personal presencial / Localização",
+        title: "Onde vamos treinar?",
+        text: "Seu treino. Seu local. Seu investimento.",
+        nameLabel: "Digite o nome do box ou academia",
+        namePlaceholder: "Ex.: Smart Fit, K30X, Bluefit...",
+        nameError: "Digite o nome do box ou academia (pelo menos 3 letras).",
+        search: "Buscar academia",
+        searching: "Buscando academias…",
+        resultsMany: "Escolha a unidade certa",
+        resultSingle: "Encontramos este local",
+        select: "Selecionar",
+        notFoundTitle: "Não encontramos esse local",
+        notFound: "Ela pode não estar na lista do site. Informe abaixo e o Coach calcula o valor com você.",
+        searchError: "Não conseguimos carregar a lista de academias agora. Informe a sua abaixo e o Coach calcula o valor com você.",
+        notListed: "Não encontrei minha academia",
+        notListedText: "Sem problema: informe a academia e o Coach Khoury calcula o valor com você pelo WhatsApp.",
+        academyLabel: "Nome da academia onde você quer treinar",
+        academyError: "Informe o nome da academia (pelo menos 3 letras).",
+        areaLabel: "Bairro / cidade",
+        areaHint: "Opcional. Ex.: Setor Bueno, Goiânia.",
+        backToSearch: "Voltar para a busca",
+        // "{origem}" é trocado pelo nome da origem (location.origin.name).
+        originMatch: "A {origem} é o box do Khoury: escolha essa opção, sem acréscimo de deslocamento.",
+        originMatchAction: "Treinar na {origem}",
+        attribution: "© OpenStreetMap contributors",
+        attributionUrl: "https://www.openstreetmap.org/copyright",
+        routingAttribution: "Distâncias: openrouteservice",
+        routingAttributionUrl: "https://openrouteservice.org/",
+        privacyNotice:
+          "A busca é feita no seu aparelho, numa lista de academias do próprio site: nada do que você digita é enviado.",
+        origin: "Origem",
+        destination: "Destino",
+        defined: "Local definido",
+        distanceLabel: "Distância de carro",
+        distanceCaption: "{km} de carro a partir do K30X.",
+        lineCaption: "Linha ilustrativa · a distância considera o trajeto de carro",
+        surcharge: "de deslocamento",
+        noSurcharge: "Sem acréscimo de deslocamento",
+        seeResult: "Continuar",
+        change: "Alterar local",
+      },
+    },
+    labels: {
+      progress: "Etapas da sua experiência",
+      completed: "concluída, voltar para esta etapa",
+      back: "Alterar escolha",
+      continue: "Continuar",
+      soFar: "Até aqui",
+      person: "pessoa",
+      people: "pessoas",
+      discountOff: "OFF",
+      discountWord: "de desconto",
+      noDiscount: "Sem desconto",
+      perMonth: "/mês",
+      fromPrice: "a partir de",
+      plusDistance: "+ deslocamento",
+      investment: "Investimento",
+      individualBase: "Valor individual base",
+      gross: "Valor bruto",
+      groupDiscount: "Desconto do grupo",
+      groupTotal: "Valor final do grupo",
+      perPerson: "Valor por pessoa",
+      pricePending: "Sob consulta",
+      groupPending:
+        "O valor do grupo é calculado pelo Coach no WhatsApp; o desconto da quantidade de pessoas continua valendo.",
+      edit: "Editar experiência",
+      startPersonal: "Quero começar",
+      startSpreadsheet: "Quero esse plano",
+    },
+    consult: {
+      greeting: "Olá, Coach Khoury! Fiz a simulação no site e quero um orçamento.",
+      labels: {
+        plan: "Plano",
+        modality: "Modalidade",
+        training: "Treino",
+        frequency: "Frequência",
+        academy: "Academia",
+        distance: "Distância",
+      },
+      groupPeople: "com {n}",
+      distanceValue: "{km} de carro a partir do K30X",
+      closing: {
+        "not-listed": "Minha academia não está na lista do site, pode calcular o valor para mim?",
+        "no-distance": "A distância até a minha academia ainda não foi calculada no site, pode calcular o valor para mim?",
+        "above-max": "A academia fica a mais de {max} km do K30X, pode calcular o valor para mim?",
+      },
+      price: "Valor sob consulta",
+      priceNote: "O Coach Khoury calcula o valor com você pelo WhatsApp, com as mesmas regras de preço e de desconto do grupo.",
+      cta: "Calcular com o Coach Khoury no WhatsApp",
+      previewTitle: "Mensagem que vai para o WhatsApp",
+    },
+    message: {
+      greeting: "Olá, Khoury! Quero começar meu acompanhamento.",
+      heading: "MINHA EXPERIÊNCIA",
+      closing: "Gostaria de saber mais detalhes e finalizar meu atendimento.",
+      labels: {
+        method: "Método",
+        format: "Formato",
+        training: "Treino",
+        plan: "Plano",
+        frequency: "Frequência",
+        location: "Local",
+        academy: "Academia",
+        address: "Endereço",
+        distance: "Distância estimada",
+        straightLine: "linha reta",
+        people: "Pessoas",
+        discount: "Desconto",
+        investment: "Investimento",
+        individualBase: "Valor individual base",
+        groupTotal: "Valor do grupo",
+        perPerson: "Valor por pessoa",
+      },
+    },
+  },
+
+  tools: {
+    id: "ferramentas",
+    eyebrow: "Ferramentas",
+    title: "Descubra seu ponto de partida",
+    intro: "Três ferramentas interativas para entender melhor seu corpo e conhecer seus próximos passos.",
+    disclaimer:
+      "Ferramentas com finalidade educacional. Os resultados são estimativas e não substituem avaliação de médico, nutricionista ou profissional de educação física.",
+    // Díptico entre o cabeçalho e as ferramentas: puxada alta de costas (principal) + rosca com barra W (detalhe).
+    photos: {
+      main: {
+        src: "/media/khoury/images/khoury-musculacao-02.jpeg",
+        width: 1066,
+        height: 1600,
+        alt: "",
+        position: { mobile: "50% 30%", desktop: "50% 40%" },
+      },
+      detail: {
+        src: "/media/khoury/images/khoury-musculacao-03.jpeg",
+        width: 1066,
+        height: 1600,
+        alt: "",
+        position: { mobile: "45% 12%", desktop: "45% 16%" },
+      },
+    },
+    // A mensagem do WhatsApp (contact.messages.tools) não leva nenhum dado digitado nas ferramentas.
+    cta: { label: "Conversar com o Coach Khoury", intent: "tools" },
+  },
+
+  leadMagnet: {
+    id: "material-gratuito",
+    eyebrow: "Material gratuito",
+    title: "14 dias para sair da indecisão",
+    intro: "Comece com um plano de treino gratuito e dê o primeiro passo para construir sua rotina.",
+    enabled: true,
+    offerName: "Planilha de treino de 14 dias",
+    bullets: pending("[CONTEÚDO DA PLANILHA DE 14 DIAS — o que a pessoa recebe e para qual nível]"),
+    // Arquivo e disponibilidade: src/config/planilha.ts (flag PLANILHA_DISPONIVEL). Ver docs/COMO-INSERIR-PLANILHA.md.
+    file: { href: PLANILHA_ARQUIVO, downloadName: PLANILHA_NOME_DOWNLOAD },
+    downloadLabel: "Baixar planilha gratuita",
+    comingSoon: {
+      eyebrow: "Em breve",
+      text: "A planilha está sendo finalizada. Deixe seu nome e WhatsApp para receber primeiro, assim que ela sair.",
+      nameLabel: "Nome",
+      whatsappLabel: "WhatsApp",
+      whatsappHint: "Com DDD, ex.: (62) 99999-8888.",
+      submitLabel: "Quero receber primeiro",
+      notice:
+        "Seus dados não são enviados ao site: eles só entram na mensagem que abre no seu WhatsApp, e você decide se envia.",
+      message: "Olá! Quero receber a planilha gratuita assim que sair. Meu nome é {nome}",
+      phoneLine: "Meu WhatsApp: {whatsapp}",
+      opened: "Abrimos o WhatsApp com a sua mensagem. É só tocar em enviar.",
+    },
+    purposeNotice:
+      "Usamos seu nome e e-mail para liberar a planilha. Novidades por e-mail só com a sua autorização abaixo.",
+    marketingConsentLabel:
+      "Quero receber novidades, promoções e informações sobre clínicas de aprendizagem do Coach Khoury por e-mail.",
+    submitLabel: "Quero minha planilha gratuita",
+    labels: {
+      preparingTitle: "Material em preparação",
+      preparingText:
+        "A planilha de 14 dias está sendo finalizada. Assim que ficar pronta, o download será liberado aqui.",
+      sending: "Liberando…",
+      successNotStored:
+        "Pronto! O download da planilha deve começar em instantes. Seu nome e e-mail não foram guardados.",
+      successStored: "Pronto! O download da planilha deve começar em instantes.",
+      marketingNotRecorded:
+        "O envio de novidades por e-mail ainda não está ativo, então você não foi inscrito em nenhuma lista.",
+      marketingRecorded:
+        "Você vai receber novidades por e-mail. Cada mensagem traz um link para cancelar quando quiser.",
+      downloadAgain: "Baixar novamente",
+      unavailable: "A planilha ainda não está disponível. Nada foi guardado; tente de novo em breve.",
+      rateLimited: "Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.",
+      error: "Não foi possível liberar o download agora. Tente novamente em alguns minutos.",
+    },
+  },
+
+  finalCta: {
+    id: "contato",
+    photo: {
+      src: "/media/khoury/images/khoury-coach.webp",
+      width: 1600,
+      height: 2400,
+      alt: "",
+      position: { mobile: "40% 22%", desktop: "42% 30%" },
+    },
+    // Slogan e texto do cliente, pedidos para este card em 2026-10-09.
+    title: "Venha por metas e não por necessidade!",
+    text: "Não espere seu médico mandar fazer atividades físicas. Venha enquanto você tem liberdade de escolha.",
+    cta: { label: "Falar com o Coach Khoury", intent: "general" },
+  },
+
+  legal: {
+    controllerName: pending("[NOME OU RAZÃO SOCIAL RESPONSÁVEL PELO SITE]"),
+    document: pending("[CNPJ OU CPF — se aplicável]"),
+    // Registro informado pelo cliente em 2026-10-09.
+    professionalRegistry: "002265-G/GO",
+    privacyEmail: pending("[E-MAIL PARA SOLICITAÇÕES DE PRIVACIDADE (LGPD)]"),
+    healthNotice:
+      "Antes de iniciar qualquer programa de exercícios, procure avaliação médica. O conteúdo deste site é informativo e não substitui a orientação de médico ou nutricionista.",
+  },
+};

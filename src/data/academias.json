@@ -1,0 +1,294 @@
+{
+ "geradoEm": "2026-11-06",
+ "origem": {
+  "nome": "K30X CrossFit",
+  "lat": -16.7481242,
+  "lng": -49.3194995
+ },
+ "atribuicao": [
+  "© OpenStreetMap contributors (ODbL)",
+  "Distâncias: © openrouteservice.org by HeiGIT"
+ ],
+ "academias": [
+  {
+   "id": "osm:node/14265092001",
+   "nome": "Academia Skyfit Nova era",
+   "bairro": "Cidade Satélite São Luiz",
+   "cidade": "Aparecida de Goiânia",
+   "lat": -16.7550944,
+   "lng": -49.2796584,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/10223449726",
+   "nome": "Academia Corpo e Vida",
+   "bairro": "Vila Boa",
+   "cidade": "Goiânia",
+   "lat": -16.7295901,
+   "lng": -49.3189192,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/4410443711",
+   "nome": "Academia Family Fitnes",
+   "bairro": "Residencial Olinda",
+   "cidade": "Goiânia",
+   "lat": -16.6838927,
+   "lng": -49.2016074,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:way/681533107",
+   "nome": "Academia Fit Spot",
+   "bairro": "Setor Campinas",
+   "cidade": "Goiânia",
+   "lat": -16.664402,
+   "lng": -49.2937932,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/13311580549",
+   "nome": "Academia It's Fit",
+   "bairro": "Parque Amazonia",
+   "cidade": "Goiânia",
+   "lat": -16.7201901,
+   "lng": -49.2829185,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:way/730864447",
+   "nome": "Academia Meta",
+   "bairro": "Setor Leste Vila Nova",
+   "cidade": "Goiânia",
+   "lat": -16.6693467,
+   "lng": -49.2403375,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/5290028300",
+   "nome": "Academia RFIT",
+   "bairro": "Setor Parque Tremendão",
+   "cidade": "Goiânia",
+   "lat": -16.6226001,
+   "lng": -49.3368841,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/4317173021",
+   "nome": "Academia Senzala de Capoeira Prof. Titan",
+   "bairro": "Parque Amazonia",
+   "cidade": "Goiânia",
+   "lat": -16.7217361,
+   "lng": -49.2918107,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/7951188663",
+   "nome": "Academia Thor Fitness",
+   "bairro": "Parque das Nações",
+   "cidade": "Goiânia",
+   "lat": -16.621131,
+   "lng": -49.2864902,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/2594280376",
+   "nome": "Academia Viana Fitness",
+   "bairro": "Setor Sul",
+   "cidade": "Goiânia",
+   "lat": -16.690719,
+   "lng": -49.2539567,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/11139702798",
+   "nome": "Academia-SESI CAMPINAS",
+   "bairro": "St. Campinas",
+   "cidade": "Goiânia",
+   "lat": -16.6719104,
+   "lng": -49.2958307,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/12804028903",
+   "nome": "Bluefit",
+   "bairro": "Setor Norte Ferroviário",
+   "cidade": "Goiânia",
+   "lat": -16.6610272,
+   "lng": -49.2624774,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/13233711129",
+   "nome": "Bluefit",
+   "bairro": "Setor Oeste",
+   "cidade": "Goiânia",
+   "lat": -16.6892764,
+   "lng": -49.2682843,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/11169478250",
+   "nome": "BlueFit",
+   "bairro": "Jardim Europa",
+   "cidade": "Goiânia",
+   "lat": -16.7097061,
+   "lng": -49.3146867,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/2526862574",
+   "nome": "Bodytech",
+   "bairro": "Setor Marista",
+   "cidade": "Goiânia",
+   "lat": -16.6914966,
+   "lng": -49.2613609,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/10282044779",
+   "nome": "Coliseum",
+   "bairro": "Jardim Europa",
+   "cidade": "Goiânia",
+   "lat": -16.7363534,
+   "lng": -49.30955,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:way/625803781",
+   "nome": "Fúrmula Academia",
+   "bairro": "Cidade Jardim",
+   "cidade": "Goiânia",
+   "lat": -16.6804552,
+   "lng": -49.3163905,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:way/1430209995",
+   "nome": "GR3 CROSS",
+   "bairro": "Jardim Atlântico",
+   "cidade": "Goiânia",
+   "lat": -16.737934,
+   "lng": -49.2848106,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/11236813970",
+   "nome": "GTX Cross Training - Jardim América",
+   "bairro": "Jardim América",
+   "cidade": "Goiânia",
+   "lat": -16.7053764,
+   "lng": -49.2849854,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:way/468732857",
+   "nome": "Pride",
+   "bairro": "Setor Bela Vista",
+   "cidade": "Goiânia",
+   "lat": -16.7141441,
+   "lng": -49.261477,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/5236172323",
+   "nome": "Smart Center",
+   "bairro": "Serrinha",
+   "cidade": "Goiânia",
+   "lat": -16.7165018,
+   "lng": -49.2669857,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/14236105901",
+   "nome": "Smart fit",
+   "bairro": "Serrinha",
+   "cidade": "Goiânia",
+   "lat": -16.7216846,
+   "lng": -49.2666631,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/12478458852",
+   "nome": "Solo Espaço Pilates",
+   "bairro": "Setor Marista",
+   "cidade": "Goiânia",
+   "lat": -16.7020608,
+   "lng": -49.2618741,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/12723531654",
+   "nome": "Star Cross",
+   "bairro": "Condomínio das Esmeraldas",
+   "cidade": "Goiânia",
+   "lat": -16.7930236,
+   "lng": -49.3560642,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/12919508188",
+   "nome": "Studio 4 Bike Indoor e Funcional",
+   "bairro": "Setor Marista",
+   "cidade": "Goiânia",
+   "lat": -16.7029117,
+   "lng": -49.2557474,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/8793034997",
+   "nome": "Studio Power Fit",
+   "bairro": "Setor Novo Horizonte",
+   "cidade": "Goiânia",
+   "lat": -16.7171484,
+   "lng": -49.317655,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:way/688681457",
+   "nome": "Academia do Nillo",
+   "bairro": "Vila Pai Eterno",
+   "cidade": "Trindade",
+   "lat": -16.6562499,
+   "lng": -49.4881191,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  },
+  {
+   "id": "osm:node/7357450800",
+   "nome": "Uhull Academia",
+   "bairro": "Setor Cristina",
+   "cidade": "Trindade",
+   "lat": -16.6376886,
+   "lng": -49.4148191,
+   "fonte": "OpenStreetMap",
+   "distanciaKm": null
+  }
+ ]
+}

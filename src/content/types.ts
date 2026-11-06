@@ -1,0 +1,571 @@
+import type { MaybePending } from "./pending.ts";
+
+/*
+ * Modelo de conteúdo do template. Não contém nada de uma marca específica:
+ * cada cliente fornece um objeto `SiteContent` (ex.: `src/content/site.ts`).
+ */
+
+export interface ImageAsset {
+  src: string;
+  width: number;
+  height: number;
+  /** Texto alternativo; string vazia para imagem decorativa. */
+  alt: string;
+}
+
+/** Vídeo decorativo (mudo, em loop, sem controles nativos); `width`/`height` do arquivo definem a proporção do quadro. */
+export interface DecorativeVideoAsset {
+  src: string;
+  type: string;
+  width: number;
+  height: number;
+  /** Cobre o carregamento, a economia de dados e o movimento reduzido. */
+  poster: ImageAsset;
+}
+
+/** Rótulos do botão de pausa, exigido para movimento em loop por mais de 5 s (WCAG 2.2.2). */
+export interface VideoControlLabels {
+  pauseVideo: string;
+  playVideo: string;
+}
+
+/**
+ * Foto editorial de fundo de uma seção. As posições (valores de `object-position`, ex.: "55% 20%")
+ * mantêm rosto e corpo no quadro, que tem recorte diferente no celular e do desktop em diante.
+ */
+export interface SectionPhoto extends ImageAsset {
+  position: { mobile: string; desktop: string };
+}
+
+export interface SocialLink {
+  network: "instagram" | "youtube" | "tiktok" | "facebook" | "linkedin" | "outro";
+  handle: string;
+  url: string;
+}
+
+export interface BrandIdentity {
+  name: string;
+  /** Cor da barra do navegador no celular; igual ao fundo do cabeçalho. */
+  themeColor: string;
+  logo: ImageAsset;
+  /** Hashtags oficiais, sem o "#". */
+  hashtags: string[];
+  /** Arte oficial da hashtag principal, quando existir. */
+  hashtagArt?: ImageAsset;
+  social: SocialLink[];
+}
+
+/** Destinos de contato. O número de WhatsApp é só dígitos, com DDI e DDD (ex.: 5511999999999). */
+export interface ContactContent {
+  whatsapp: MaybePending<string>;
+  /** Mensagens pré-preenchidas por intenção, usadas no link do WhatsApp. */
+  messages: Record<CtaIntent, string>;
+}
+
+/** `tools`: CTA do resultado das ferramentas (a mensagem não leva nenhum dado digitado na ferramenta). */
+export type CtaIntent = "personal" | "programs" | "general" | "tools";
+
+/**
+ * Um CTA ou abre o WhatsApp com a mensagem da intenção (`intent`) ou leva a uma âncora/rota (`href`).
+ * Sem WhatsApp configurado, os CTAs de intenção levam à seção de contato (ver `resolveCta` em lib/cta.ts).
+ */
+export type Cta = { label: string; intent: CtaIntent } | { label: string; href: string };
+
+export interface NavItem {
+  label: string;
+  href: string;
+}
+
+export interface SeoContent {
+  /** Domínio público, sem barra no final (canonical, Open Graph, sitemap, robots). NEXT_PUBLIC_SITE_URL substitui. */
+  url: string;
+  title: string;
+  description: string;
+  /** Enquanto houver conteúdo pendente, manter `false`: gera noindex e bloqueia o robots. */
+  indexable: boolean;
+}
+
+/**
+ * Mídia do hero. `image` e `video` estão implementados. As técnicas de scroll (MP4 controlado
+ * por scroll, sequência de frames) entram como novos `kind` — ver `docs/arquitetura.md`.
+ */
+export type HeroMedia =
+  | ({ kind: "image" } & ImageAsset)
+  | ({ kind: "video"; labels: VideoControlLabels } & DecorativeVideoAsset);
+
+/**
+ * Abertura cinematográfica do hero: vídeo atmosférico de fundo e o logo montado camada a camada
+ * conforme o scroll. Opcional; sem ela o hero abre direto no título.
+ */
+export interface HeroIntro {
+  /** Vídeo decorativo, mudo, em loop (também no celular); o pôster cobre o carregamento e o movimento reduzido. */
+  video: { src: string; type: string; poster: ImageAsset };
+  logo: {
+    /** SVG com uma camada por elemento, referenciadas por id (via `<use>`, sem alterar o arquivo). */
+    src: string;
+    /** viewBox no sistema de coordenadas dos paths (já descontado o transform do grupo, se houver). */
+    viewBox: string;
+    /** Ids das camadas, na ordem de pintura do arquivo. A montagem segue symbol → name → title → outline. */
+    layers: { outline: string; symbol: string; title: string; name: string };
+  };
+  labels: { scrollCue: string; pauseVideo: string; playVideo: string };
+}
+
+export interface HeroContent {
+  intro?: HeroIntro;
+  eyebrow: string;
+  /** Cada item vira uma linha do título, animada em sequência. */
+  titleLines: string[];
+  lead: string;
+  primaryCta: Cta;
+  secondaryCta: Cta;
+  media: MaybePending<HeroMedia>;
+}
+
+/**
+ * Destaque em vídeo logo depois do hero: só mídia, sem texto na tela. Opcional; sem ele a seção não existe.
+ * Vídeo decorativo, mudo, em loop; o pôster cobre o carregamento, a economia de dados e o movimento reduzido.
+ */
+export interface ShowcaseContent {
+  /** Nome acessível da seção (não aparece na tela): descreve o que o vídeo mostra, sem slogan. */
+  label: string;
+  video: DecorativeVideoAsset;
+  labels: VideoControlLabels;
+}
+
+export interface SectionIntro {
+  /** Id da âncora da seção (sem "#"). */
+  id: string;
+  eyebrow: string;
+  title: string;
+  intro?: string;
+}
+
+export interface ObjectiveItem {
+  title: string;
+  description: string;
+}
+
+export interface ObjectivesContent extends SectionIntro {
+  items: ObjectiveItem[];
+  photo?: SectionPhoto;
+}
+
+export interface MethodStep {
+  title: string;
+  description: string;
+}
+
+export interface MethodContent extends SectionIntro {
+  /** Etapas exibidas uma por vez, em abas numeradas (MethodSteps.tsx). */
+  steps: MaybePending<MethodStep[]>;
+  stepLabels: {
+    /** Título visível da lista e nome acessível das abas. */
+    heading: string;
+    /** "Etapa" e "de" em "Etapa 02 de 05". */
+    step: string;
+    of: string;
+    previous: string;
+    next: string;
+  };
+  cta: Cta;
+  photo?: SectionPhoto;
+}
+
+/*
+ * Prova social: todo item exige autorização registrada. Sem material real e autorizado,
+ * a lista fica pendente (ou a seção é desativada com `enabled: false`).
+ */
+export interface UsageAuthorization {
+  /** Autorização de uso de imagem/depoimento por escrito, guardada fora do repositório. */
+  writtenConsent: true;
+  /** Como a pessoa autorizou ser identificada. */
+  displayName: string;
+}
+
+export interface StudentVideo {
+  src: string;
+  /** Tipo MIME do arquivo (ex.: "video/mp4"). */
+  type: string;
+  /** Dimensões do arquivo: definem a proporção (9:16, 16:9…) do slide. */
+  width: number;
+  height: number;
+  /** Capa: imagem de mesmo nome do vídeo ou, sem ela, o primeiro quadro não preto, na mesma proporção. */
+  poster: ImageAsset;
+  /**
+   * Legenda obrigatória quando há fala: arquivo .vtt, ou `openCaptions` quando já está gravada na imagem.
+   * Sem fala, declarar explicitamente.
+   */
+  captions: { src: string } | { openCaptions: true } | { noSpeech: true };
+  authorization: UsageAuthorization;
+}
+
+export interface SocialProofContent extends SectionIntro {
+  enabled: boolean;
+  disclaimer: string;
+  /** Vitrine de depoimentos em vídeo; cada vídeo já traz o relato e o antes e depois da aluna. */
+  videos: MaybePending<StudentVideo[]>;
+}
+
+/*
+ * Planos e valores: configurador em etapas (ver lib/plan-builder.ts).
+ * Os ids são estáveis e servem de chave nas tabelas de preço; os textos ficam nas opções.
+ */
+export type PlanMethodId = "spreadsheets" | "personal";
+export type SpreadsheetServiceId = "general" | "custom";
+export type TrainingTypeId = "strength" | "cross" | "hybrid";
+/** Planos das planilhas: a geral tem 4 e 8 meses; a personalizada, mensal/trimestral/semestral. */
+export type DurationId = "4m" | "8m" | "monthly" | "quarterly" | "semiannual";
+export type PersonalFormatId = "individual" | "small-group";
+export type GroupSizeId = "1" | "2" | "3" | "4";
+export type FrequencyId = "2x" | "3x" | "4x";
+/** `box-khoury` é a K30X CrossFit, o box do Khoury (id interno estável). */
+export type LocationId = "box-khoury" | "other";
+
+export interface PlanOption<Id extends string> {
+  id: Id;
+  label: string;
+  description?: string;
+}
+
+export interface PlanMethodOption extends PlanOption<PlanMethodId> {
+  eyebrow: string;
+}
+
+/** Cada plano pertence a um tipo de planilha; só os do tipo escolhido aparecem. */
+export interface DurationOption extends PlanOption<DurationId> {
+  service: SpreadsheetServiceId;
+}
+
+export interface GroupSizeOption extends PlanOption<GroupSizeId> {
+  people: number;
+  /** Desconto do small group, em %. */
+  discountPercent: number;
+}
+
+export interface LocationOption extends PlanOption<LocationId> {
+  /** `base`: sem cobrança de deslocamento (K30X). `distance`: tabela externa + acréscimo por distância. */
+  pricing: "base" | "distance";
+}
+
+/** Uma lista de opções por pergunta; a chave é o id da pergunta. */
+export interface PlanOptions {
+  method: PlanMethodOption[];
+  service: PlanOption<SpreadsheetServiceId>[];
+  spreadsheetType: PlanOption<TrainingTypeId>[];
+  duration: DurationOption[];
+  format: PlanOption<PersonalFormatId>[];
+  groupSize: GroupSizeOption[];
+  frequency: PlanOption<FrequencyId>[];
+  personalType: PlanOption<TrainingTypeId>[];
+  location: LocationOption[];
+}
+
+export type PlanStepId = keyof PlanOptions;
+
+export interface SpreadsheetPrice {
+  amount: number;
+  /** `true`: valor mensal ("/mês"); `false`: valor do plano inteiro. */
+  perMonth: boolean;
+}
+
+/**
+ * Acréscimo por deslocamento (outro box/academia), sobre a distância estimada arredondada a 0,1 km:
+ * até `freeUpToKm`, nada; acima, `stepAmount` a cada `stepKm` iniciados — `ceil((d − livre) / passo) × valor`.
+ */
+export interface DistanceSurchargeRule {
+  freeUpToKm: number;
+  stepKm: number;
+  stepAmount: number;
+  /** Última distância com preço automático (km, 1 casa decimal). */
+  maxKm: number;
+  /** Acima de `maxKm`: "consult" = valor sob consulta (WhatsApp); "continue" = segue a mesma progressão. */
+  aboveMax: "consult" | "continue";
+}
+
+/**
+ * Tabela comercial (valores em reais), fornecida pelo cliente. A modalidade de treino não altera o preço.
+ * Ordem do personal: frequência → local (tabela) → acréscimo de distância → pessoas → desconto do grupo.
+ */
+export interface PlanPricing {
+  spreadsheets: Record<DurationId, SpreadsheetPrice>;
+  /** Valor mensal do personal individual por local e frequência (antes do acréscimo de distância). */
+  personal: Record<LocationId, Record<FrequencyId, number>>;
+  distance: DistanceSurchargeRule;
+}
+
+/** Ponto de partida do Coach para o cálculo da distância (dado público, não é segredo). */
+export interface PlanOrigin {
+  /** Exibido como origem na cena do configurador. */
+  name: string;
+  /** Exibido quando a K30X é o local escolhido. */
+  address: string;
+  latitude: number;
+  longitude: number;
+}
+
+/** Textos da subtela de localização (Personal presencial → Outro box / academia). */
+export interface PlanLocationLabels {
+  eyebrow: string;
+  title: string;
+  text: string;
+  /** Campo principal: só o nome do box/academia (o endereço é resultado, não entrada). */
+  nameLabel: string;
+  namePlaceholder: string;
+  nameError: string;
+  search: string;
+  searching: string;
+  /** Cabeçalho da lista quando há várias unidades / quando há um único local. */
+  resultsMany: string;
+  resultSingle: string;
+  /** Ação de cada resultado. */
+  select: string;
+  notFoundTitle: string;
+  notFound: string;
+  searchError: string;
+  /**
+   * "Não encontrei minha academia": nome (obrigatório) + bairro/cidade (opcional) entram na mensagem do WhatsApp;
+   * o cálculo é feito pelo Coach. Nada é enviado a serviço de mapa.
+   */
+  notListed: string;
+  notListedText: string;
+  academyLabel: string;
+  academyError: string;
+  areaLabel: string;
+  areaHint: string;
+  /** Fecha o formulário e volta à busca pelo nome. */
+  backToSearch: string;
+  /** Quando o nome digitado é a própria origem (K30X): ela é a opção "box do Khoury", sem deslocamento. */
+  originMatch: string;
+  originMatchAction: string;
+  /** Atribuições exigidas: dados do OpenStreetMap (ODbL) e distâncias do openrouteservice. */
+  attribution: string;
+  attributionUrl: string;
+  routingAttribution: string;
+  routingAttributionUrl: string;
+  privacyNotice: string;
+  origin: string;
+  destination: string;
+  defined: string;
+  distanceLabel: string;
+  /** "{km}" = distância já formatada ("≈ 12,3 km"). */
+  distanceCaption: string;
+  /** Legenda da linha na cena: ilustrativa, a distância é a do trajeto de carro. */
+  lineCaption: string;
+  surcharge: string;
+  noSurcharge: string;
+  seeResult: string;
+  change: string;
+}
+
+export interface ServiceArea {
+  cities: string[];
+  /** Sigla da UF ("GO"). */
+  state: string;
+}
+
+
+export interface PlansContent extends SectionIntro {
+  photo?: SectionPhoto;
+  /** Rótulos das 5 etapas da barra de progresso: método, formato, treino, plano, resultado. */
+  stages: [string, string, string, string, string];
+  /** Pergunta exibida no topo de cada tela do configurador. */
+  prompts: Record<PlanStepId | "result", string>;
+  /** Rótulos das linhas do resumo final. */
+  summaryLabels: Record<PlanStepId | "academy" | "address" | "distance", string>;
+  options: PlanOptions;
+  pricing: PlanPricing;
+  location: {
+    /** Origem de toda distância (K30X CrossFit). Pendente num template novo. */
+    origin: MaybePending<PlanOrigin>;
+    /** Texto curto da K30X como local ("Box do Khoury"). */
+    originTagline: string;
+    /** Distância exibida quando o local é a K30X ("Local do Khoury"), com o seu rótulo. */
+    originDistance: string;
+    originDistanceLabel: string;
+    /** Nomes que identificam a origem numa busca de "Outro box" (ex.: "K30X"); vazio desliga o atalho. */
+    originAliases: string[];
+    /**
+     * Cidades atendidas: o script `npm run academias` monta a base só com academias delas. O preço depende apenas
+     * da distância de carro até a origem. Cadastro manual: src/data/academias-manuais.json.
+     */
+    serviceArea: ServiceArea;
+    labels: PlanLocationLabels;
+  };
+  labels: {
+    progress: string;
+    /** Lido por leitores de tela junto das etapas já respondidas, que também servem de atalho. */
+    completed: string;
+    back: string;
+    continue: string;
+    soFar: string;
+    person: string;
+    people: string;
+    discountOff: string;
+    /** "de desconto", no anúncio do small group para leitores de tela. */
+    discountWord: string;
+    noDiscount: string;
+    perMonth: string;
+    fromPrice: string;
+    plusDistance: string;
+    investment: string;
+    individualBase: string;
+    gross: string;
+    groupDiscount: string;
+    groupTotal: string;
+    perPerson: string;
+    /** Local a confirmar: valor exibido no lugar do preço e explicação. */
+    pricePending: string;
+    groupPending: string;
+    edit: string;
+    startPersonal: string;
+    startSpreadsheet: string;
+  };
+  /**
+   * Valor sob consulta (academia fora da lista, sem distância ou acima de `pricing.distance.maxKm`): mensagem do
+   * WhatsApp montada por `buildConsultMessage` (lib/plan-builder.ts) e textos do botão e do resumo.
+   */
+  consult: {
+    greeting: string;
+    labels: { plan: string; modality: string; training: string; frequency: string; academy: string; distance: string };
+    /** "{n}" = "3 pessoas" / "1 pessoa" (small group, só quando a quantidade já foi escolhida). */
+    groupPeople: string;
+    /** "{km}" = distância formatada ("≈ 27,3 km"). */
+    distanceValue: string;
+    /** Última frase, por motivo; "{max}" = limite da tabela em km. */
+    closing: Record<"not-listed" | "no-distance" | "above-max", string>;
+    price: string;
+    priceNote: string;
+    cta: string;
+    previewTitle: string;
+  };
+  /** Mensagem do WhatsApp enviada pelo CTA final (montada por `buildPlanMessage`, lib/plan-builder.ts). */
+  message: {
+    greeting: string;
+    heading: string;
+    closing: string;
+    /** Rótulos das linhas "Rótulo: valor"; só entram as linhas que se aplicam ao caminho escolhido. */
+    labels: {
+      method: string;
+      format: string;
+      training: string;
+      plan: string;
+      frequency: string;
+      location: string;
+      academy: string;
+      address: string;
+      distance: string;
+      /** Qualificador da distância Haversine na mensagem ("linha reta"). */
+      straightLine: string;
+      people: string;
+      discount: string;
+      investment: string;
+      individualBase: string;
+      groupTotal: string;
+      perPerson: string;
+    };
+  };
+}
+
+/**
+ * Ferramentas interativas (IMC, gordura estimada, gasto energético). Os textos das ferramentas, sem marca, ficam em
+ * `content/calculators.ts`; aqui ficam o cabeçalho da seção, as fotos e o CTA do resultado.
+ */
+export interface ToolsContent extends SectionIntro {
+  disclaimer: string;
+  /** Duas fotos entre o cabeçalho e as ferramentas: uma principal e uma de detalhe, menor. Opcional. */
+  photos?: { main: SectionPhoto; detail: SectionPhoto };
+  /** CTA da tela de resultado de cada ferramenta. */
+  cta: Cta;
+}
+
+/**
+ * Material gratuito para download. O arquivo fica em `public/` (sem serviços de terceiros); enquanto ele não
+ * existir, a seção mostra "material em preparação" e o formulário fica desativado. Ver docs/material-gratuito.md.
+ */
+export interface LeadMagnetContent extends SectionIntro {
+  enabled: boolean;
+  offerName: string;
+  bullets: MaybePending<string[]>;
+  file: {
+    /** Caminho público (ex.: "/material-gratuito/planilha.pdf" → public/material-gratuito/planilha.pdf). */
+    href: string;
+    /** Nome sugerido ao navegador no download. */
+    downloadName: string;
+  };
+  /** Botão do estado disponível (download direto do arquivo). */
+  downloadLabel: string;
+  /** Estado "Em breve" (planilha ainda não publicada): lista de espera pelo WhatsApp. */
+  comingSoon: {
+    eyebrow: string;
+    text: string;
+    nameLabel: string;
+    whatsappLabel: string;
+    whatsappHint: string;
+    submitLabel: string;
+    /** Finalidade no ponto de coleta (LGPD): os dados só vão na mensagem que a pessoa envia. */
+    notice: string;
+    /** Mensagem do WhatsApp; "{nome}" é trocado pelo nome digitado. */
+    message: string;
+    /** Linha acrescentada à mensagem; "{whatsapp}" é trocado pelo número digitado. */
+    phoneLine: string;
+    opened: string;
+  };
+  /** Finalidade informada no ponto de coleta (LGPD). */
+  purposeNotice: string;
+  /** Consentimento de marketing: opcional, desmarcado e separado do download. */
+  marketingConsentLabel: string;
+  submitLabel: string;
+  labels: {
+    preparingTitle: string;
+    preparingText: string;
+    sending: string;
+    /** Download liberado; os dados não foram guardados (armazenamento não configurado ou indisponível). */
+    successNotStored: string;
+    /** Download liberado e contato guardado. */
+    successStored: string;
+    /** Pediu novidades, mas o contato não foi guardado: não houve inscrição. */
+    marketingNotRecorded: string;
+    marketingRecorded: string;
+    downloadAgain: string;
+    unavailable: string;
+    rateLimited: string;
+    error: string;
+  };
+}
+
+export interface FinalCtaContent {
+  id: string;
+  title: string;
+  text: string;
+  cta: Cta;
+  photo?: SectionPhoto;
+}
+
+export interface LegalContent {
+  /** Nome ou razão social responsável pelo site. */
+  controllerName: MaybePending<string>;
+  document: MaybePending<string>;
+  professionalRegistry: MaybePending<string>;
+  privacyEmail: MaybePending<string>;
+  healthNotice: string;
+}
+
+export interface SiteContent {
+  locale: "pt-BR";
+  brand: BrandIdentity;
+  seo: SeoContent;
+  contact: ContactContent;
+  navigation: NavItem[];
+  headerCta: Cta;
+  hero: HeroContent;
+  showcase?: ShowcaseContent;
+  objectives: ObjectivesContent;
+  method: MethodContent;
+  socialProof: SocialProofContent;
+  plans: PlansContent;
+  tools: ToolsContent;
+  leadMagnet: LeadMagnetContent;
+  finalCta: FinalCtaContent;
+  legal: LegalContent;
+}

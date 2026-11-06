@@ -1,0 +1,29 @@
+/*
+ * Identidade da marca — único arquivo de cores a trocar por cliente.
+ * Coach Khoury: cores extraídas dos operadores de cor do arquivo oficial
+ * docs/identidade-visual/khoury.pdf (perfil sRGB). Detalhes em docs/identidade-visual.md.
+ */
+:root {
+  /* Oficiais (presentes no PDF) */
+  --brand-primary: #ff0000; /* vermelho da marca */
+  --brand-black: #000000;
+  --brand-white: #ffffff;
+  --brand-gray: #4d4d4d; /* contorno do logo e da hashtag */
+
+  /*
+   * Neutros derivados (não constam no PDF): escala entre o preto e o branco oficiais,
+   * necessária para superfícies, bordas e texto secundário com contraste AA.
+   */
+  --brand-neutral-800: #171717;
+  --brand-neutral-700: #262626;
+  --brand-neutral-500: #737373; /* bordas de componentes: 4,4:1 sobre preto */
+  --brand-neutral-300: #b3b3b3; /* texto secundário: 10,0:1 sobre preto */
+  --brand-neutral-200: #d9d9d9;
+  --brand-neutral-100: #f2f2f2;
+
+  /*
+   * Texto sobre o vermelho: preto (5,25:1). Branco sobre #ff0000 dá 4,0:1 e
+   * não atinge AA para texto normal.
+   */
+  --brand-on-primary: #000000;
+}
