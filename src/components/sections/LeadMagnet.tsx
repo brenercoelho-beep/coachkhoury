@@ -66,7 +66,8 @@ export async function LeadMagnet() {
               </>
             ) : (
               <>
-                <p className="eyebrow flex items-center gap-3 text-accent-text">
+                {/* Texto claro: o vermelho sobre o cartão (#171717) dá 4,48:1, abaixo do AA; o ponto vermelho mantém a cor. */}
+                <p className="eyebrow flex items-center gap-3 text-fg">
                   <span aria-hidden="true" className="lead-preparing-dot" />
                   {lead.comingSoon.eyebrow}
                 </p>

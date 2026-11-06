@@ -453,7 +453,7 @@ export interface PlansContent extends SectionIntro {
    */
   baseQuote: {
     greeting: string;
-    labels: { plan: string; modality: string; frequency: string; academy: string; basePrice: string };
+    labels: { plan: string; training: string; modality: string; frequency: string; academy: string; basePrice: string };
     individual: string;
     /** "{n}" = "3 pessoas". */
     group: string;
@@ -563,27 +563,6 @@ export interface LeadMagnetContent extends SectionIntro {
     phoneLine: string;
     opened: string;
   };
-  /** Finalidade informada no ponto de coleta (LGPD). */
-  purposeNotice: string;
-  /** Consentimento de marketing: opcional, desmarcado e separado do download. */
-  marketingConsentLabel: string;
-  submitLabel: string;
-  labels: {
-    preparingTitle: string;
-    preparingText: string;
-    sending: string;
-    /** Download liberado; os dados não foram guardados (armazenamento não configurado ou indisponível). */
-    successNotStored: string;
-    /** Download liberado e contato guardado. */
-    successStored: string;
-    /** Pediu novidades, mas o contato não foi guardado: não houve inscrição. */
-    marketingNotRecorded: string;
-    marketingRecorded: string;
-    downloadAgain: string;
-    unavailable: string;
-    rateLimited: string;
-    error: string;
-  };
 }
 
 export interface FinalCtaContent {
@@ -604,6 +583,14 @@ export interface LegalContent {
   healthNotice: string;
 }
 
+/** Página 404 (app/not-found.tsx). */
+export interface NotFoundContent {
+  eyebrow: string;
+  title: string;
+  text: string;
+  cta: string;
+}
+
 export interface SiteContent {
   locale: "pt-BR";
   brand: BrandIdentity;
@@ -621,4 +608,5 @@ export interface SiteContent {
   leadMagnet: LeadMagnetContent;
   finalCta: FinalCtaContent;
   legal: LegalContent;
+  notFound: NotFoundContent;
 }

@@ -1,10 +1,13 @@
 # Fotos do Coach Khoury
 
 Pasta: `public/media/khoury/images/`. As fotos de Cross Training são **WebP 1600 × 2400 px**; as de musculação, entregues
-em 2026-10-09, são **JPEG 1066 × 1600 px** (`.jpeg`). Ambas em retrato 2:3. O `next/image` entrega ao navegador
-versões otimizadas (WebP/AVIF) no tamanho certo, então os arquivos originais não precisam ser convertidos.
+em 2026-10-09, são **JPEG 1066 × 1600 px** (`.jpeg`, 139 a 214 KB). Ambas em retrato 2:3.
 
-## Acervo e uso (atualizado em 2026-10-09)
+**Sem otimização automática:** o site é exportado como estático (`images: { unoptimized: true }` em `next.config.ts`), então o
+`next/image` entrega o arquivo original, sem converter nem gerar tamanhos menores. Foto nova deve entrar já leve: WebP,
+até cerca de 1600 px de altura e de preferência abaixo de 350 KB.
+
+## Acervo e uso (atualizado em 2026-11-06)
 
 | Arquivo | O que mostra | Modalidade | Onde é usado |
 |---|---|---|---|
@@ -13,10 +16,11 @@ versões otimizadas (WebP/AVIF) no tamanho certo, então os arquivos originais n
 | `khoury-musculacao-03.jpeg` | Rosca com barra W, plano fechado, #TEAMKHOURY | Musculação | Método (`method.photo`) **e** Ferramentas, detalhe (`tools.photos.detail`); a repetição foi pedida pelo cliente |
 | `khoury-training-01.webp` | Regata verde #TEAMKHOURY, no box, com barra | Cross Training | Objetivos (`objectives.photo`) |
 | `khoury-coach.webp` | Falando com headset, camiseta preta, box ao fundo | Coaching / Cross Training | Contato (`finalCta.photo`) |
-| `khoury-training-02.webp` | Regata verde segurando a barra, rack ao fundo | Cross Training | não usada (reserva) |
-| `khoury-performance-bw.webp` | P&B, pulando corda diante de painéis "KBOX CrossFit" | Cross Training | não usada (reserva) |
 
 O Hero e a abertura usam vídeo e não foram alterados.
+
+As fotos de reserva `khoury-training-02.webp` (regata verde segurando a barra) e `khoury-performance-bw.webp` (P&B, pulando
+corda) não eram usadas e saíram do site em 2026-11-06; estão em `../backup-fitness-premium/2026-11-06-limpeza/public/`.
 
 As fotos de musculação têm a marca d'água do fotógrafo ("NINJA.FOTOGRAFO") no canto inferior direito. Com os recortes
 atuais, ela pode ficar fora do quadro; se o crédito precisar aparecer, combinar com o cliente onde exibi-lo.
@@ -35,7 +39,7 @@ atuais, ela pode ficar fora do quadro; se o crédito precisar aparecer, combinar
 
 ## Como trocar uma foto
 
-1. Copie o arquivo para a pasta (retrato, rosto no terço de cima; de preferência ≥ 1600 px de altura).
+1. Copie o arquivo para a pasta (retrato, rosto no terço de cima, cerca de 1600 px de altura, já em WebP e leve).
 2. Em `src/content/site.ts`, troque o `src` e informe `width`/`height` reais do arquivo.
 3. Ajuste `position.mobile`/`position.desktop` conferindo em 320, 390, 768 e 1440 px que o rosto não é cortado.
 4. Rode `npm run build` e confira as seções no navegador antes de publicar.

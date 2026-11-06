@@ -476,8 +476,8 @@ describe("valor sob consulta (WhatsApp)", () => {
       [
         "Olá, Coach Khoury! Fiz a simulação no site e quero um orçamento.",
         "• Plano: Personal presencial",
-        "• Modalidade: Individual",
         "• Treino: Musculação",
+        "• Modalidade: Individual",
         "• Frequência: 3x por semana",
         "• Academia: Academia Inexistente — Setor Bueno, Goiânia",
         "Minha academia não está na lista do site, pode calcular o valor para mim?",
@@ -564,12 +564,13 @@ describe("sem cálculo automático de distância (configuração atual)", () => 
     assert.equal(quote.group.perPerson, 1050);
   });
 
-  it("mensagem individual: plano, modalidade, frequência, academia + bairro, valor-base e pedido do adicional", () => {
+  it("mensagem individual: plano, treino, modalidade, frequência, academia + bairro, valor-base e pedido do adicional", () => {
     assert.equal(
       plain(buildBaseQuoteMessage(other(), manual) ?? ""),
       [
         "Olá, Coach Khoury! Fiz a simulação no site e quero um orçamento.",
         "• Plano: Personal presencial",
+        "• Treino: Musculação",
         "• Modalidade: Individual",
         "• Frequência semanal: 3x por semana",
         "• Academia: Bodytech — Setor Marista · Goiânia",

@@ -2178,14 +2178,7 @@ button.pv-progress-step:hover .pv-progress-text {
   }
 }
 
-/* ---------- Material gratuito (LeadForm.tsx) ---------- */
-
-.lead-preparing {
-  padding: 1.25rem;
-  border: 1px solid var(--line);
-  border-left: 2px solid var(--brand-primary);
-  border-radius: var(--radius-sm);
-}
+/* ---------- Material gratuito (sections/LeadMagnet.tsx) ---------- */
 
 /* Ponto de "em andamento": pulsa devagar; parado com movimento reduzido. */
 .lead-preparing-dot {

@@ -159,8 +159,9 @@ export const site: SiteContent = {
       },
       {
         title: "Grupos especiais",
+        // Texto ajustado em 2026-11-06 para não prometer resultado terapêutico; a confirmar com o Coach.
         description:
-          "Reabilitação ortopédica, reabilitação cardíaca, gestantes, idosos e pessoas que buscam uma recuperação mais rápida de suas lesões, com segurança e sem colocar a saúde em risco.",
+          "Reabilitação ortopédica, treino seguro para quem tem restrições cardíacas, com liberação médica, gestantes, idosos e treino adaptado para quem está voltando de lesão, com segurança e sem colocar a saúde em risco.",
       },
       {
         title: "Estética",
@@ -440,6 +441,7 @@ export const site: SiteContent = {
       greeting: "Olá, Coach Khoury! Fiz a simulação no site e quero um orçamento.",
       labels: {
         plan: "Plano",
+        training: "Treino",
         modality: "Modalidade",
         frequency: "Frequência semanal",
         academy: "Academia",
@@ -562,28 +564,6 @@ export const site: SiteContent = {
       phoneLine: "Meu WhatsApp: {whatsapp}",
       opened: "Abrimos o WhatsApp com a sua mensagem. É só tocar em enviar.",
     },
-    purposeNotice:
-      "Usamos seu nome e e-mail para liberar a planilha. Novidades por e-mail só com a sua autorização abaixo.",
-    marketingConsentLabel:
-      "Quero receber novidades, promoções e informações sobre clínicas de aprendizagem do Coach Khoury por e-mail.",
-    submitLabel: "Quero minha planilha gratuita",
-    labels: {
-      preparingTitle: "Material em preparação",
-      preparingText:
-        "A planilha de 14 dias está sendo finalizada. Assim que ficar pronta, o download será liberado aqui.",
-      sending: "Liberando…",
-      successNotStored:
-        "Pronto! O download da planilha deve começar em instantes. Seu nome e e-mail não foram guardados.",
-      successStored: "Pronto! O download da planilha deve começar em instantes.",
-      marketingNotRecorded:
-        "O envio de novidades por e-mail ainda não está ativo, então você não foi inscrito em nenhuma lista.",
-      marketingRecorded:
-        "Você vai receber novidades por e-mail. Cada mensagem traz um link para cancelar quando quiser.",
-      downloadAgain: "Baixar novamente",
-      unavailable: "A planilha ainda não está disponível. Nada foi guardado; tente de novo em breve.",
-      rateLimited: "Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.",
-      error: "Não foi possível liberar o download agora. Tente novamente em alguns minutos.",
-    },
   },
 
   finalCta: {
@@ -609,5 +589,12 @@ export const site: SiteContent = {
     privacyEmail: "khoury.personal@gmail.com",
     healthNotice:
       "Antes de iniciar qualquer programa de exercícios, procure avaliação médica. O conteúdo deste site é informativo e não substitui a orientação de médico ou nutricionista.",
+  },
+
+  notFound: {
+    eyebrow: "Erro 404",
+    title: "Página não encontrada",
+    text: "O endereço que você abriu não existe ou mudou de lugar.",
+    cta: "Voltar ao início",
   },
 };

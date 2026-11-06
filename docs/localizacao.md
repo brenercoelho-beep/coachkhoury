@@ -23,6 +23,7 @@ Decisão do cliente em 2026-11-06: **o site não calcula distância**.
   ```
   Olá, Coach Khoury! Fiz a simulação no site e quero um orçamento.
   • Plano: Personal presencial
+  • Treino: Musculação
   • Modalidade: Em grupo, com 3 pessoas
   • Frequência semanal: 3x por semana
   • Academia: Bodytech — Setor Marista · Goiânia

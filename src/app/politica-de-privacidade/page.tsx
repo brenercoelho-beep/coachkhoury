@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { isPending } from "@/content/pending";
-import { privacy } from "@/content/privacy";
+import { EMAIL_TOKEN, privacy } from "@/content/privacy";
 import { site } from "@/content/site";
 import { PendingBlock } from "@/components/ui/Pending";
 
@@ -12,6 +12,22 @@ export const metadata: Metadata = {
   // Página legal: acessível pelo rodapé, sem necessidade de aparecer em buscas.
   robots: { index: false, follow: true },
 };
+
+/** Texto do parágrafo com o marcador do e-mail trocado por um link `mailto:`. */
+function Paragraph({ text }: { text: string }) {
+  const email = site.legal.privacyEmail;
+  if (isPending(email) || !text.includes(EMAIL_TOKEN)) return <p>{text}</p>;
+  const [before, after] = text.split(EMAIL_TOKEN);
+  return (
+    <p>
+      {before}
+      <a href={`mailto:${email}`} className="break-all font-semibold text-fg underline underline-offset-4 hover:text-brand">
+        {email}
+      </a>
+      {after}
+    </p>
+  );
+}
 
 export default function PrivacyPolicyPage() {
   return (
@@ -31,7 +47,7 @@ export default function PrivacyPolicyPage() {
                   isPending(paragraph) ? (
                     <PendingBlock key={paragraph.label} item={paragraph} />
                   ) : (
-                    <p key={index}>{paragraph}</p>
+                    <Paragraph key={index} text={paragraph} />
                   ),
                 )}
               </div>

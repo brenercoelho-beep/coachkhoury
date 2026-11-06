@@ -1,4 +1,5 @@
-import type { MaybePending } from "./pending.ts";
+import { isPending, type MaybePending } from "./pending.ts";
+import { site } from "./site.ts";
 
 /*
  * Política de Privacidade, escrita a partir do funcionamento real do site em 2026-11-06: site estático
@@ -12,6 +13,20 @@ export interface PrivacySection {
   paragraphs: MaybePending<string>[];
 }
 
+/** Marcador trocado, na página, pelo e-mail de privacidade como link `mailto:` (site.legal.privacyEmail). */
+export const EMAIL_TOKEN = "{email}";
+
+const { controllerName, professionalRegistry, privacyEmail } = site.legal;
+
+/**
+ * Parágrafo com os dados do responsável lidos de `site.legal` (única fonte). Se algum ainda estiver pendente,
+ * o parágrafo vira o próprio marcador de pendência, que a página exibe como tal.
+ */
+function withLegal(build: (legal: { name: string; registry: string }) => string): MaybePending<string> {
+  for (const value of [controllerName, professionalRegistry, privacyEmail]) if (isPending(value)) return value;
+  return build({ name: controllerName as string, registry: professionalRegistry as string });
+}
+
 export const privacy = {
   title: "Política de Privacidade",
   reviewNotice: "Última atualização: 6 de novembro de 2026.",
@@ -19,8 +34,11 @@ export const privacy = {
     {
       title: "Quem é o responsável pelos seus dados",
       paragraphs: [
-        "O responsável (controlador) pelos dados pessoais tratados a partir deste site é Danillo Khoury Freitas, profissional de educação física (CREF 002265-G/GO), que atende como Coach Khoury.",
-        "Para qualquer assunto sobre privacidade e dados pessoais, escreva para khoury.personal@gmail.com.",
+        withLegal(
+          ({ name, registry }) =>
+            `O responsável (controlador) pelos dados pessoais tratados a partir deste site é ${name}, profissional de educação física (CREF ${registry}), que atende como ${site.brand.name}.`,
+        ),
+        withLegal(() => `Para qualquer assunto sobre privacidade e dados pessoais, escreva para ${EMAIL_TOKEN}.`),
       ],
     },
     {
@@ -59,7 +77,7 @@ export const privacy = {
       title: "Com quem compartilhamos",
       paragraphs: [
         "Cloudflare (hospedagem do site): como em qualquer site, ao acessar as páginas o seu navegador se conecta aos servidores da Cloudflare, que recebem dados técnicos, como o endereço IP e o tipo de navegador, para entregar o conteúdo e proteger o site contra ataques. A Cloudflare pode tratar esses dados fora do Brasil, conforme a política de privacidade dela.",
-        "WhatsApp (Meta): é o nosso canal de atendimento. As mensagens que você enviar seguem os termos e a política de privacidade do WhatsApp.",
+        "WhatsApp (Meta): é o nosso canal de atendimento. Ao tocar num botão do site que abre o WhatsApp, a mensagem pré-preenchida já é carregada no app do WhatsApp antes do envio: você pode revisar, editar ou desistir. O que você enviar segue os termos e a política de privacidade do WhatsApp.",
         "A lista de academias do configurador foi montada a partir do OpenStreetMap (© OpenStreetMap contributors). A sua visita não envia nenhum dado a esse serviço.",
         "Fora esses casos, só compartilhamos dados se a lei ou uma autoridade exigir.",
       ],
@@ -68,7 +86,10 @@ export const privacy = {
       title: "Por quanto tempo guardamos",
       paragraphs: [
         "O site não guarda nenhum dado seu.",
-        "As conversas do WhatsApp ficam guardadas pelo tempo necessário para o atendimento. Se você se tornar aluno, enquanto durar o acompanhamento e pelo prazo que a lei exigir. Você pode pedir a exclusão a qualquer momento pelo e-mail khoury.personal@gmail.com.",
+        withLegal(
+          () =>
+            `As conversas do WhatsApp ficam guardadas pelo tempo necessário para o atendimento. Se você se tornar aluno, enquanto durar o acompanhamento e pelo prazo que a lei exigir. Você pode pedir a exclusão a qualquer momento pelo e-mail ${EMAIL_TOKEN}.`,
+        ),
       ],
     },
     {
@@ -81,7 +102,10 @@ export const privacy = {
       title: "Seus direitos",
       paragraphs: [
         "Pela Lei nº 13.709/2018 (LGPD), você pode pedir: confirmação de que tratamos seus dados, acesso, correção, exclusão, informações sobre com quem foram compartilhados e a retirada do consentimento, entre outros direitos.",
-        "Para exercer qualquer um deles, escreva para khoury.personal@gmail.com. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).",
+        withLegal(
+          () =>
+            `Para exercer qualquer um deles, escreva para ${EMAIL_TOKEN}. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).`,
+        ),
       ],
     },
   ] satisfies PrivacySection[],

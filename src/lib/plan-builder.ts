@@ -361,10 +361,10 @@ export function buildConsultMessage(
   };
 
   line(text.plan, optionLabel(options, "method", selection.method));
+  line(text.training, optionLabel(options, "personalType", selection.personalType));
   const format = optionLabel(options, "format", selection.format);
   const size = selection.format === "small-group" ? options.groupSize.find((option) => option.id === selection.groupSize) : undefined;
   line(text.modality, format && size ? `${format} — ${consult.groupPeople.replace("{n}", peopleText(size.people, content.labels))}` : format);
-  line(text.training, optionLabel(options, "personalType", selection.personalType));
   line(text.frequency, optionLabel(options, "frequency", selection.frequency));
   if (place) line(text.academy, place.address ? `${place.name} — ${place.address}` : place.name);
   if (reason === "above-max" && place?.distanceKm !== undefined) {
@@ -381,8 +381,8 @@ export function hasPendingSurcharge(quote: PlanQuote | undefined): quote is Extr
 }
 
 /**
- * Mensagem do WhatsApp para outra academia sem cálculo automático: plano, modalidade (individual ou em grupo com
- * X pessoas), frequência semanal, academia (+ bairro/cidade) e valor-base, terminando com o pedido do adicional.
+ * Mensagem do WhatsApp para outra academia sem cálculo automático: plano, tipo de treino, modalidade (individual ou
+ * em grupo com X pessoas), frequência semanal, academia (+ bairro/cidade) e valor-base, terminando com o pedido do adicional.
  * `undefined` se a seleção não estiver nesse caso.
  */
 export function buildBaseQuoteMessage(
@@ -404,6 +404,7 @@ export function buildBaseQuoteMessage(
 
   const lines = [
     [text.plan, optionLabel(options, "method", selection.method)],
+    [text.training, optionLabel(options, "personalType", selection.personalType)],
     [text.modality, modality],
     [text.frequency, optionLabel(options, "frequency", selection.frequency)],
     [text.academy, place.address ? `${place.name} — ${place.address}` : place.name],
