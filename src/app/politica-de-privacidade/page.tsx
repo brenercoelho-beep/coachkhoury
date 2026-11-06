@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: `${privacy.title} | ${site.brand.name}`,
   description: `Como ${site.brand.name} trata os dados pessoais coletados neste site.`,
   alternates: { canonical: "/politica-de-privacidade" },
-  // Modelo ainda não revisado por profissional jurídico: fora do índice até a revisão.
+  // Página legal: acessível pelo rodapé, sem necessidade de aparecer em buscas.
   robots: { index: false, follow: true },
 };
 

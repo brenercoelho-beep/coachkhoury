@@ -5,6 +5,7 @@ import { site } from "../content/site.ts";
 import type { ContactContent } from "../content/types.ts";
 import {
   applyChoice,
+  buildBaseQuoteMessage,
   buildConsultMessage,
   buildPlanMessage,
   consultReason,
@@ -14,6 +15,7 @@ import {
   flowFor,
   formatMoney,
   groupPrice,
+  hasPendingSurcharge,
   isComplete,
   needsConsult,
   nextScreen,
@@ -26,11 +28,18 @@ import {
   stageOf,
   stageStatuses,
   summaryRows,
+  surchargeTable,
   type PlaceSelection,
   type PlanSelection,
 } from "./plan-builder.ts";
 
-const content = site.plans;
+// Configuração publicada hoje: sem cálculo automático da distância (valor-base + adicional pelo Coach).
+const manual = site.plans;
+// As regras de distância continuam no código, prontas para ligar: os testes delas rodam com o cálculo ligado.
+const content = {
+  ...site.plans,
+  pricing: { ...site.plans.pricing, distance: { ...site.plans.pricing.distance, automatic: true } },
+};
 const rule = content.pricing.distance;
 // Intl separa "R$" do número com espaço não separável (U+00A0); nos testes, comparamos com espaço comum.
 const plain = (text: string) => text.replace(/ /g, " ");
@@ -143,11 +152,13 @@ describe("acréscimo por distância", () => {
       base: 900,
       surcharge: 100,
       individual: 1000,
+      surchargePending: false,
     });
     assert.deepEqual(personalPrice(personal({ location: "other", frequency: "4x", place: at(12) }), content), {
       base: 1850,
       surcharge: 200,
       individual: 2050,
+      surchargePending: false,
     });
   });
 });
@@ -515,5 +526,94 @@ describe("origem oficial", () => {
       latitude: -16.7481242,
       longitude: -49.3194995,
     });
+  });
+});
+
+describe("sem cálculo automático de distância (configuração atual)", () => {
+  const other = (extra: PlanSelection = {}): PlanSelection =>
+    personal({ location: "other", frequency: "3x", place: { name: "Bodytech", address: "Setor Marista · Goiânia" }, ...extra });
+
+  it("o site publicado está com o cálculo desligado", () => {
+    assert.equal(manual.pricing.distance.automatic, false);
+  });
+
+  it("K30X: valor final normal, sem adicional", () => {
+    const quote = quotePlan(personal({ location: "box-khoury", frequency: "3x" }), manual);
+    assert.deepEqual(quote, { kind: "personal", base: 1240, surcharge: 0, individual: 1240, surchargePending: false });
+    assert.equal(hasPendingSurcharge(quote), false);
+  });
+
+  it("outra academia: valor-base da tabela e adicional pendente, mesmo com distância conhecida", () => {
+    for (const place of [{ name: "Bodytech" }, at(12), at(40), { name: "Digitada", confirmation: "pending" as const }]) {
+      const quote = quotePlan(personal({ location: "other", frequency: "3x", place }), manual);
+      assert.deepEqual(quote, { kind: "personal", base: 1400, surcharge: 0, individual: 1400, surchargePending: true });
+      assert.equal(hasPendingSurcharge(quote), true);
+    }
+  });
+
+  it("não existe 'sob consulta': nenhum motivo de consulta", () => {
+    assert.equal(consultReason(other({ place: { name: "Fora da lista", confirmation: "pending" } }), manual), undefined);
+    assert.equal(needsConsult(other({ place: at(40) }), manual), false);
+  });
+
+  it("small group: desconto sobre o valor-base (3 pessoas, 25%)", () => {
+    const quote = quotePlan(other({ format: "small-group", groupSize: "3" }), manual);
+    assert.ok(quote?.kind === "personal" && quote.group);
+    assert.equal(quote.individual, 1400);
+    assert.equal(quote.group.total, 3150);
+    assert.equal(quote.group.perPerson, 1050);
+  });
+
+  it("mensagem individual: plano, modalidade, frequência, academia + bairro, valor-base e pedido do adicional", () => {
+    assert.equal(
+      plain(buildBaseQuoteMessage(other(), manual) ?? ""),
+      [
+        "Olá, Coach Khoury! Fiz a simulação no site e quero um orçamento.",
+        "• Plano: Personal presencial",
+        "• Modalidade: Individual",
+        "• Frequência semanal: 3x por semana",
+        "• Academia: Bodytech — Setor Marista · Goiânia",
+        "• Valor-base: R$ 1.400/mês (sem o adicional de deslocamento)",
+        "Pode calcular o adicional de deslocamento para essa academia?",
+      ].join("\n"),
+    );
+  });
+
+  it("mensagem em grupo: quantidade de pessoas e valores do grupo; academia sem bairro", () => {
+    const message = plain(
+      buildBaseQuoteMessage(other({ format: "small-group", groupSize: "3", place: { name: "Academia X", confirmation: "pending" } }), manual) ?? "",
+    );
+    assert.match(message, /• Modalidade: Em grupo, com 3 pessoas\n/);
+    assert.match(message, /• Academia: Academia X\n/);
+    assert.match(message, /• Valor-base: R\$ 3\.150\/mês para o grupo, R\$ 1\.050\/mês por pessoa \(sem o adicional de deslocamento\)\n/);
+  });
+
+  it("K30X e planilhas não usam essa mensagem", () => {
+    assert.equal(buildBaseQuoteMessage(personal({ location: "box-khoury", frequency: "3x" }), manual), undefined);
+    assert.equal(
+      buildBaseQuoteMessage({ method: "spreadsheets", service: "general", spreadsheetType: "strength", duration: "monthly" }, manual),
+      undefined,
+    );
+  });
+
+  it("link do WhatsApp com quebras de linha codificadas", () => {
+    const { href } = planCtaHref(site.contact, buildBaseQuoteMessage(other(), manual) ?? "", "/#contato");
+    assert.match(href, /^https:\/\/wa\.me\/5562981278294\?text=/);
+    assert.match(href, /%0A%E2%80%A2%20Plano%3A%20Personal%20presencial%0A/);
+    assert.match(href, /Pode%20calcular%20o%20adicional%20de%20deslocamento%20para%20essa%20academia%3F$/);
+  });
+
+  it("tabela de referência do adicional", () => {
+    assert.deepEqual(surchargeTable(manual.pricing.distance, manual.baseQuote.table).map(plain), [
+      "Até 5 km: R$ 0",
+      "+R$ 100 a cada 5 km, até 25 km",
+      "Acima de 25 km: sob consulta",
+    ]);
+  });
+
+  it("resumo: distância calculada pelo Coach", () => {
+    const rows = summaryRows(other(), manual);
+    assert.equal(rows.find((row) => row.step === "distance")?.value, "Calculada pelo Coach");
+    assert.equal(rows.find((row) => row.step === "academy")?.value, "Bodytech");
   });
 });

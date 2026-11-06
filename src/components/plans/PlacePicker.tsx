@@ -4,6 +4,7 @@ import { compact } from "@/lib/location/place-search";
 import { createGymSearch, gymAddress, parseGymBase, type Gym } from "@/lib/location/gym-search";
 import { formatApproxDistance, formatMoney, type ConsultReason, type PersonalPrice, type PlaceSelection } from "@/lib/plan-builder";
 import { normalizeQuery } from "@/lib/places";
+import { openWhatsApp } from "@/lib/whatsapp";
 import type { LatLng } from "@/lib/route-geometry";
 import { DistanceReveal } from "./DistanceReveal";
 import { RouteScene } from "./RouteScene";
@@ -11,10 +12,16 @@ import { RouteScene } from "./RouteScene";
 /*
  * "Onde vamos treinar?" (Outro box / academia): a pessoa digita o NOME do box ou academia e toca em "Buscar
  * academia". A busca é 100% local (Fuse.js sobre src/data/academias.json, carregada só nesta tela): nada é enviado.
+ *
+ * Cálculo automático DESLIGADO (`automatic: false`, hoje): escolher uma academia da lista, ou informar uma em
+ * "Não encontrei minha academia", segue direto para a próxima etapa; o resultado mostra o valor-base e o Coach
+ * calcula o adicional de deslocamento pelo WhatsApp. Sem distância, sem cena de rota.
+ *
+ * Cálculo automático LIGADO:
  * - Academia da lista com distância de carro até o limite da tabela: a cena liga os dois pontos e revela distância
  *   e investimento.
- * - Sem distância calculada, acima do limite ou fora da lista ("Não encontrei minha academia"): valor sob consulta,
- *   com um resumo da mensagem e o botão que abre o WhatsApp do Coach já preenchido.
+ * - Sem distância calculada, acima do limite ou fora da lista: valor sob consulta, com um resumo da mensagem e o
+ *   botão que abre o WhatsApp do Coach já preenchido.
  */
 
 // Saída da camada atual antes da nova entrar (desfoque e recuo), curta para não segurar a pessoa.
@@ -34,6 +41,10 @@ export interface ConsultLink {
 interface PlacePickerProps {
   labels: PlanLocationLabels;
   consultLabels: PlansContent["consult"];
+  /** `pricing.distance.automatic`: com `false`, nada de distância, rota ou "sob consulta" nesta tela. */
+  automatic: boolean;
+  /** Botão do formulário "Não encontrei minha academia" sem cálculo automático (segue para a próxima etapa). */
+  notListedSubmit: string;
   /** Origem oficial; ausente num template sem cliente (sem cena e sem atalho da origem). */
   origin?: PlanOrigin;
   originFallbackName: string;
@@ -71,25 +82,27 @@ function isOriginName(query: string, aliases: string[]): boolean {
   });
 }
 
-/** Academia da base → local escolhido. Distância nula (ainda não calculada) fica ausente: valor sob consulta. */
-function toPlace(gym: Gym): PlaceSelection {
-  return {
-    name: gym.nome,
-    address: gymAddress(gym),
-    latitude: gym.lat,
-    longitude: gym.lng,
-    ...(gym.distanciaKm === null ? {} : { distanceKm: gym.distanciaKm, distanceKind: "road" as const }),
-  };
+/**
+ * Academia da base → local escolhido. Distância só com cálculo automático; nula (ainda não calculada) fica ausente:
+ * valor sob consulta.
+ */
+function toPlace(gym: Gym, automatic: boolean): PlaceSelection {
+  const place: PlaceSelection = { name: gym.nome, address: gymAddress(gym), latitude: gym.lat, longitude: gym.lng };
+  if (!automatic || gym.distanciaKm === null) return place;
+  return { ...place, distanceKm: gym.distanciaKm, distanceKind: "road" };
 }
 
-/** Abre o WhatsApp numa aba nova; se o navegador bloquear, na mesma aba (no celular, o app assume). */
-function openWhatsApp(link: ConsultLink) {
-  if (!link.external || !window.open(link.href, "_blank", "noopener,noreferrer")) window.location.href = link.href;
+/** Link do WhatsApp: aba nova (lib/whatsapp.ts); sem número configurado, a âncora de contato na mesma página. */
+function openConsult(link: ConsultLink) {
+  if (link.external) openWhatsApp(link.href);
+  else window.location.href = link.href;
 }
 
 export function PlacePicker({
   labels,
   consultLabels,
+  automatic,
+  notListedSubmit,
   origin,
   originFallbackName,
   initial,
@@ -114,7 +127,9 @@ export function PlacePicker({
   const leaveTimer = useRef<number | undefined>(undefined);
   const focusAfterPhase = useRef<"route" | "form" | null>(null);
   const reviewing = Boolean(initial && !startInSearch);
-  const [phase, setPhase] = useState<"form" | "route">(reviewing ? "route" : "form");
+  // Sem cálculo automático não há cena de rota: ao voltar para esta tela, o local já escolhido aparece no formulário.
+  const [phase, setPhase] = useState<"form" | "route">(reviewing && automatic ? "route" : "form");
+  const [kept, setKept] = useState<PlaceSelection | undefined>(reviewing && !automatic ? initial : undefined);
   const [leaving, setLeaving] = useState(false);
   const [name, setName] = useState("");
   // "Não encontrei minha academia": nome (obrigatório) + bairro/cidade (opcional), só para a mensagem do WhatsApp.
@@ -198,18 +213,22 @@ export function PlacePicker({
     address: area.replace(/\s+/g, " ").trim() || undefined,
     confirmation: "pending",
   };
-  const notListedLink = notListedPlace.name ? consultFor(notListedPlace) : undefined;
+  const notListedLink = automatic && notListedPlace.name ? consultFor(notListedPlace) : undefined;
 
   function submitNotListed(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const valid = normalizeQuery(academy);
     setErrors({ academy: !valid });
-    if (!valid || !notListedLink) return academyRef.current?.focus();
-    openWhatsApp(notListedLink);
+    if (!valid) return academyRef.current?.focus();
+    if (!automatic) return onConfirm(notListedPlace);
+    if (!notListedLink) return academyRef.current?.focus();
+    openConsult(notListedLink);
   }
 
   function choose(gym: Gym) {
-    enterPlace(toPlace(gym));
+    const chosen = toPlace(gym, automatic);
+    if (!automatic) return onConfirm(chosen);
+    enterPlace(chosen);
   }
 
   function enterPlace(chosen: PlaceSelection) {
@@ -229,6 +248,7 @@ export function PlacePicker({
   }
 
   function changePlace() {
+    setKept(undefined);
     setPlace(undefined);
     setFound([]);
     setStatus("idle");
@@ -274,10 +294,12 @@ export function PlacePicker({
         {labels.attribution}
         <span className="sr-only">(abre em nova aba)</span>
       </a>
-      <a className="pv-attribution" href={labels.routingAttributionUrl} target="_blank" rel="noopener noreferrer">
-        {labels.routingAttribution}
-        <span className="sr-only">(abre em nova aba)</span>
-      </a>
+      {automatic && (
+        <a className="pv-attribution" href={labels.routingAttributionUrl} target="_blank" rel="noopener noreferrer">
+          {labels.routingAttribution}
+          <span className="sr-only">(abre em nova aba)</span>
+        </a>
+      )}
     </p>
   );
 
@@ -315,180 +337,203 @@ export function PlacePicker({
 
       {!inRoute ? (
         <div key="form" className="pv-item pv-place-layer" data-leaving={leaving ? "" : undefined} style={order(3)}>
-          <form noValidate onSubmit={search}>
-            <label htmlFor={`${id}-name`} className="eyebrow text-fg-muted">
-              {labels.nameLabel}
-            </label>
-            <div className="pv-search">
-              <SearchIcon />
-              <input
-                ref={nameRef}
-                id={`${id}-name`}
-                type="search"
-                enterKeyHint="search"
-                autoComplete="off"
-                autoCapitalize="words"
-                maxLength={120}
-                required
-                aria-invalid={errors.name || undefined}
-                aria-describedby={errors.name ? `${id}-name-error` : undefined}
-                placeholder={labels.namePlaceholder}
-                value={name}
-                onChange={(event) => {
-                  setName(event.target.value);
-                  setErrors((current) => ({ ...current, name: false }));
-                }}
-                className="pv-search-input"
-              />
-            </div>
-            {errors.name && (
-              <p id={`${id}-name-error`} role="alert" className="pv-field-error">
-                {labels.nameError}
-              </p>
-            )}
-
-            <button type="submit" className="pv-continue pv-confirm-place eyebrow" aria-disabled={status === "loading" || undefined}>
-              {status === "loading" ? labels.searching : labels.search}
-              <span aria-hidden="true">→</span>
-            </button>
-          </form>
-
-          <div className="pv-searching" data-active={status === "loading" ? "" : undefined} aria-hidden="true" />
-          <p role="status" className="sr-only">
-            {status === "loading" ? labels.searching : ""}
-          </p>
-
-          {status === "results" && (
-            <div className="pv-found">
-              <p ref={resultsRef} tabIndex={-1} className="eyebrow text-accent-text">
-                {found.length === 1 ? labels.resultSingle : labels.resultsMany}
-              </p>
-              <ul className="pv-results" data-single={found.length === 1 ? "" : undefined}>
-                {found.map((gym, index) => (
-                  <li key={gym.id} style={order(index)} className="pv-result-item">
-                    <button type="button" className="pv-result" onClick={() => choose(gym)}>
-                      <span className="pv-result-main">
-                        <span className="pv-result-name font-display">{gym.nome}</span>
-                        <span className="pv-result-address">{gymAddress(gym)}</span>
-                      </span>
-                      <span className="pv-result-distance">
-                        {gym.distanciaKm === null ? (
-                          <span className="pv-result-pending eyebrow">{consultLabels.price}</span>
-                        ) : (
-                          <>
-                            <span className="eyebrow text-fg-muted">{labels.distanceLabel}</span>
-                            <span className="pv-result-km font-display">{formatApproxDistance(gym.distanciaKm)}</span>
-                          </>
-                        )}
-                      </span>
-                      <span className="pv-result-select eyebrow">
-                        {labels.select}
-                        <span aria-hidden="true">→</span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              {!notListedOpen && <div className="pv-not-listed">{notListedButton}</div>}
-            </div>
-          )}
-
-          {(status === "not-found" || status === "error") && (
-            <div ref={outcomeRef} tabIndex={-1} className="pv-outcome">
-              <p className="pv-outcome-title font-display">
-                {status === "not-found" ? labels.notFoundTitle : labels.searchError}
-              </p>
-              {status === "not-found" && <p className="mt-2 text-fg-muted">{labels.notFound}</p>}
-            </div>
-          )}
-
-          {status === "origin" && onChooseOrigin && (
-            <div ref={outcomeRef} tabIndex={-1} className="pv-outcome pv-outcome-origin">
-              <p className="text-pretty">{withOrigin(labels.originMatch)}</p>
+          {kept && (
+            <div className="pv-outcome pv-kept">
+              <p className="eyebrow text-accent-text">{labels.chosen}</p>
+              <p className="pv-defined-name font-display">{kept.name}</p>
+              {kept.address && <p className="pv-defined-address">{kept.address}</p>}
               <div className="pv-outcome-actions">
-                <button type="button" className="pv-continue eyebrow" onClick={onChooseOrigin}>
-                  {withOrigin(labels.originMatchAction)}
+                <button type="button" className="pv-continue eyebrow" onClick={() => onConfirm(kept)}>
+                  {labels.seeResult}
                   <span aria-hidden="true">→</span>
+                </button>
+                <button type="button" className="pv-back eyebrow" onClick={changePlace}>
+                  <span aria-hidden="true">←</span>
+                  {labels.change}
                 </button>
               </div>
             </div>
           )}
+          {!kept && (
+            <>
+              <form noValidate onSubmit={search}>
+                <label htmlFor={`${id}-name`} className="eyebrow text-fg-muted">
+                  {labels.nameLabel}
+                </label>
+                <div className="pv-search">
+                  <SearchIcon />
+                  <input
+                    ref={nameRef}
+                    id={`${id}-name`}
+                    type="search"
+                    enterKeyHint="search"
+                    autoComplete="off"
+                    autoCapitalize="words"
+                    maxLength={120}
+                    required
+                    aria-invalid={errors.name || undefined}
+                    aria-describedby={errors.name ? `${id}-name-error` : undefined}
+                    placeholder={labels.namePlaceholder}
+                    value={name}
+                    onChange={(event) => {
+                      setName(event.target.value);
+                      setErrors((current) => ({ ...current, name: false }));
+                    }}
+                    className="pv-search-input"
+                  />
+                </div>
+                {errors.name && (
+                  <p id={`${id}-name-error`} role="alert" className="pv-field-error">
+                    {labels.nameError}
+                  </p>
+                )}
 
-          {status === "idle" && !notListedOpen && <div className="pv-not-listed">{notListedButton}</div>}
+                <button type="submit" className="pv-continue pv-confirm-place eyebrow" aria-disabled={status === "loading" || undefined}>
+                  {status === "loading" ? labels.searching : labels.search}
+                  <span aria-hidden="true">→</span>
+                </button>
+              </form>
 
-          {notListedOpen && (
-            <form noValidate className="pv-request" aria-labelledby={`${id}-request-title`} onSubmit={submitNotListed}>
-              <p id={`${id}-request-title`} className="pv-outcome-title font-display">
-                {labels.notListed}
+              <div className="pv-searching" data-active={status === "loading" ? "" : undefined} aria-hidden="true" />
+              <p role="status" className="sr-only">
+                {status === "loading" ? labels.searching : ""}
               </p>
-              <p className="mt-2 text-fg-muted text-pretty">{labels.notListedText}</p>
 
-              <label htmlFor={`${id}-academy`} className="pv-field-label eyebrow text-fg-muted">
-                {labels.academyLabel} <span className="normal-case tracking-normal">(obrigatório)</span>
-              </label>
-              <div className="pv-search">
-                <input
-                  ref={academyRef}
-                  id={`${id}-academy`}
-                  type="text"
-                  autoComplete="off"
-                  autoCapitalize="words"
-                  maxLength={120}
-                  required
-                  aria-invalid={errors.academy || undefined}
-                  aria-describedby={errors.academy ? `${id}-academy-error` : undefined}
-                  value={academy}
-                  onChange={(event) => {
-                    setAcademy(event.target.value);
-                    setErrors((current) => ({ ...current, academy: false }));
-                  }}
-                  className="pv-search-input pv-search-input-plain"
-                />
-              </div>
-              {errors.academy && (
-                <p id={`${id}-academy-error`} role="alert" className="pv-field-error">
-                  {labels.academyError}
-                </p>
+              {status === "results" && (
+                <div className="pv-found">
+                  <p ref={resultsRef} tabIndex={-1} className="eyebrow text-accent-text">
+                    {found.length === 1 ? labels.resultSingle : labels.resultsMany}
+                  </p>
+                  <ul className="pv-results" data-single={found.length === 1 ? "" : undefined}>
+                    {found.map((gym, index) => (
+                      <li key={gym.id} style={order(index)} className="pv-result-item">
+                        <button type="button" className="pv-result" onClick={() => choose(gym)}>
+                          <span className="pv-result-main">
+                            <span className="pv-result-name font-display">{gym.nome}</span>
+                            <span className="pv-result-address">{gymAddress(gym)}</span>
+                          </span>
+                          {automatic && (
+                            <span className="pv-result-distance">
+                              {gym.distanciaKm === null ? (
+                                <span className="pv-result-pending eyebrow">{consultLabels.price}</span>
+                              ) : (
+                                <>
+                                  <span className="eyebrow text-fg-muted">{labels.distanceLabel}</span>
+                                  <span className="pv-result-km font-display">{formatApproxDistance(gym.distanciaKm)}</span>
+                                </>
+                              )}
+                            </span>
+                          )}
+                          <span className="pv-result-select eyebrow">
+                            {labels.select}
+                            <span aria-hidden="true">→</span>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  {!notListedOpen && <div className="pv-not-listed">{notListedButton}</div>}
+                </div>
               )}
 
-              <label htmlFor={`${id}-area`} className="pv-field-label eyebrow text-fg-muted">
-                {labels.areaLabel}
-              </label>
-              <div className="pv-search">
-                <input
-                  id={`${id}-area`}
-                  type="text"
-                  autoComplete="off"
-                  autoCapitalize="words"
-                  maxLength={AREA_MAX}
-                  aria-describedby={`${id}-area-hint`}
-                  value={area}
-                  onChange={(event) => setArea(event.target.value)}
-                  className="pv-search-input pv-search-input-plain"
-                />
-              </div>
-              <p id={`${id}-area-hint`} className="pv-field-hint">
-                {labels.areaHint}
-              </p>
+              {(status === "not-found" || status === "error") && (
+                <div ref={outcomeRef} tabIndex={-1} className="pv-outcome">
+                  <p className="pv-outcome-title font-display">
+                    {status === "not-found" ? labels.notFoundTitle : labels.searchError}
+                  </p>
+                  {status === "not-found" && <p className="mt-2 text-fg-muted">{labels.notFound}</p>}
+                </div>
+              )}
 
-              {notListedLink && preview(notListedLink.message)}
+              {status === "origin" && onChooseOrigin && (
+                <div ref={outcomeRef} tabIndex={-1} className="pv-outcome pv-outcome-origin">
+                  <p className="text-pretty">{withOrigin(labels.originMatch)}</p>
+                  <div className="pv-outcome-actions">
+                    <button type="button" className="pv-continue eyebrow" onClick={onChooseOrigin}>
+                      {withOrigin(labels.originMatchAction)}
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                </div>
+              )}
 
-              <div className="pv-outcome-actions">
-                <button type="submit" className="pv-continue eyebrow">
-                  {consultLabels.cta}
-                  <span className="sr-only"> (abre o WhatsApp)</span>
-                  <span aria-hidden="true">→</span>
-                </button>
-                <button type="button" className="pv-back eyebrow" onClick={closeNotListed}>
-                  <span aria-hidden="true">←</span>
-                  {labels.backToSearch}
-                </button>
-              </div>
-            </form>
+              {status === "idle" && !notListedOpen && <div className="pv-not-listed">{notListedButton}</div>}
+
+              {notListedOpen && (
+                <form noValidate className="pv-request" aria-labelledby={`${id}-request-title`} onSubmit={submitNotListed}>
+                  <p id={`${id}-request-title`} className="pv-outcome-title font-display">
+                    {labels.notListed}
+                  </p>
+                  <p className="mt-2 text-fg-muted text-pretty">{labels.notListedText}</p>
+
+                  <label htmlFor={`${id}-academy`} className="pv-field-label eyebrow text-fg-muted">
+                    {labels.academyLabel} <span className="normal-case tracking-normal">(obrigatório)</span>
+                  </label>
+                  <div className="pv-search">
+                    <input
+                      ref={academyRef}
+                      id={`${id}-academy`}
+                      type="text"
+                      autoComplete="off"
+                      autoCapitalize="words"
+                      maxLength={120}
+                      required
+                      aria-invalid={errors.academy || undefined}
+                      aria-describedby={errors.academy ? `${id}-academy-error` : undefined}
+                      value={academy}
+                      onChange={(event) => {
+                        setAcademy(event.target.value);
+                        setErrors((current) => ({ ...current, academy: false }));
+                      }}
+                      className="pv-search-input pv-search-input-plain"
+                    />
+                  </div>
+                  {errors.academy && (
+                    <p id={`${id}-academy-error`} role="alert" className="pv-field-error">
+                      {labels.academyError}
+                    </p>
+                  )}
+
+                  <label htmlFor={`${id}-area`} className="pv-field-label eyebrow text-fg-muted">
+                    {labels.areaLabel}
+                  </label>
+                  <div className="pv-search">
+                    <input
+                      id={`${id}-area`}
+                      type="text"
+                      autoComplete="off"
+                      autoCapitalize="words"
+                      maxLength={AREA_MAX}
+                      aria-describedby={`${id}-area-hint`}
+                      value={area}
+                      onChange={(event) => setArea(event.target.value)}
+                      className="pv-search-input pv-search-input-plain"
+                    />
+                  </div>
+                  <p id={`${id}-area-hint`} className="pv-field-hint">
+                    {labels.areaHint}
+                  </p>
+
+                  {notListedLink && preview(notListedLink.message)}
+
+                  <div className="pv-outcome-actions">
+                    <button type="submit" className="pv-continue eyebrow">
+                      {automatic ? consultLabels.cta : notListedSubmit}
+                      {automatic && <span className="sr-only"> (abre o WhatsApp)</span>}
+                      <span aria-hidden="true">→</span>
+                    </button>
+                    <button type="button" className="pv-back eyebrow" onClick={closeNotListed}>
+                      <span aria-hidden="true">←</span>
+                      {labels.backToSearch}
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              <p className="pv-search-notice">{labels.privacyNotice}</p>
+              {attribution}
+            </>
           )}
-
-          <p className="pv-search-notice">{labels.privacyNotice}</p>
-          {attribution}
         </div>
       ) : (
         <div key="route" className="pv-place-layer">

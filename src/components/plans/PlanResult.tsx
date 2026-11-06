@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { ContactContent, PlansContent } from "@/content/types";
 import {
+  buildBaseQuoteMessage,
   buildConsultMessage,
   buildPlanMessage,
   formatMoney,
+  hasPendingSurcharge,
   needsConsult,
   planCtaHref,
   quotePlan,
@@ -12,6 +14,7 @@ import {
 } from "@/lib/plan-builder";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { GroupPricing } from "./GroupPricing";
+import { SurchargeTable } from "./SurchargeTable";
 
 interface PlanResultProps {
   selection: PlanSelection;
@@ -36,14 +39,19 @@ export function PlanResult({ selection, content, contact, fallbackHref, onChange
   const timer = useRef<number | undefined>(undefined);
   const rows = summaryRows(selection, content);
   const quote = quotePlan(selection, content);
-  // Sem valor automático (academia fora da lista, sem distância ou acima do limite): valor sob consulta.
+  // Outra academia sem cálculo automático: valor-base + adicional de deslocamento calculado pelo Coach.
+  const baseQuoteMessage = hasPendingSurcharge(quote) ? buildBaseQuoteMessage(selection, content) : undefined;
+  // Com cálculo automático, sem valor (fora da lista, sem distância ou acima do limite): valor sob consulta.
   const consult = !quote && needsConsult(selection, content);
   // Montado com as escolhas atuais; abre o WhatsApp com o texto preenchido, a pessoa decide se envia.
-  const message = consult ? buildConsultMessage(selection, content) : buildPlanMessage(selection, content);
+  const message =
+    baseQuoteMessage ?? (consult ? buildConsultMessage(selection, content) : buildPlanMessage(selection, content));
   const cta = planCtaHref(contact, message, fallbackHref);
-  const startLabel = consult
-    ? content.consult.cta
-    : selection.method === "spreadsheets"
+  const startLabel = baseQuoteMessage
+    ? content.baseQuote.cta
+    : consult
+      ? content.consult.cta
+      : selection.method === "spreadsheets"
       ? labels.startSpreadsheet
       : labels.startPersonal;
 
@@ -83,7 +91,31 @@ export function PlanResult({ selection, content, contact, fallbackHref, onChange
       </div>
 
       <div className="pv-item pv-receipt-total" style={order(rows.length + 1)}>
-        {!quote ? (
+        {quote && baseQuoteMessage ? (
+          <>
+            <p className="eyebrow text-accent-text">{content.baseQuote.priceLabel}</p>
+            {quote.kind === "personal" && quote.group ? (
+              <GroupPricing
+                individual={quote.individual}
+                group={quote.group}
+                maxPeople={content.options.groupSize.length}
+                labels={labels}
+                instant
+              />
+            ) : (
+              <p className="pv-price font-display">
+                {formatMoney(quote.kind === "personal" ? quote.individual : quote.amount)}
+                <span className="pv-price-unit">{labels.perMonth}</span>
+              </p>
+            )}
+            <p className="pv-price-note max-w-md">{content.baseQuote.surchargeNote}</p>
+            <SurchargeTable rule={content.pricing.distance} text={content.baseQuote.table} />
+            <div className="pv-consult-preview">
+              <p className="eyebrow text-fg-muted">{content.baseQuote.previewTitle}</p>
+              <p className="pv-consult-message">{message}</p>
+            </div>
+          </>
+        ) : !quote ? (
           <>
             <p className="eyebrow text-fg-muted">{labels.investment}</p>
             <p className="pv-price font-display">{content.consult.price}</p>

@@ -19,14 +19,9 @@ function prefersLightData() {
 interface HeroIntroProps {
   intro: HeroIntroContent;
   children: ReactNode;
-  /**
-   * Substitui o pôster + vídeo por outra mídia de fundo (usado só pela rota experimental /hero-test).
-   * O resto da abertura (logo, linha do tempo, cabeçalho) não muda.
-   */
-  backdrop?: ReactNode;
 }
 
-export function HeroIntro({ intro, children, backdrop }: HeroIntroProps) {
+export function HeroIntro({ intro, children }: HeroIntroProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const pausedByUser = useRef(false);
@@ -144,30 +139,26 @@ export function HeroIntro({ intro, children, backdrop }: HeroIntroProps) {
     <div ref={rootRef} className="intro relative">
       <div className="intro-stage h-[calc(100svh-var(--header-height))] overflow-hidden">
         <div data-intro="media" aria-hidden="true" className="absolute inset-0">
-          {backdrop ?? (
-            <>
-              <Image
-                src={intro.video.poster.src}
-                alt={intro.video.poster.alt}
-                fill
-                sizes="100vw"
-                loading="eager"
-                fetchPriority="high"
-                className="object-cover"
-              />
-              <video
-                ref={videoRef}
-                className="intro-video absolute inset-0 size-full object-cover"
-                data-ready={video !== "off" || undefined}
-                muted
-                loop
-                playsInline
-                preload="none"
-                onPlaying={() => setVideo("playing")}
-                onPause={() => setVideo((state) => (state === "off" ? state : "paused"))}
-              />
-            </>
-          )}
+          <Image
+            src={intro.video.poster.src}
+            alt={intro.video.poster.alt}
+            fill
+            sizes="100vw"
+            loading="eager"
+            fetchPriority="high"
+            className="object-cover"
+          />
+          <video
+            ref={videoRef}
+            className="intro-video absolute inset-0 size-full object-cover"
+            data-ready={video !== "off" || undefined}
+            muted
+            loop
+            playsInline
+            preload="none"
+            onPlaying={() => setVideo("playing")}
+            onPause={() => setVideo((state) => (state === "off" ? state : "paused"))}
+          />
         </div>
 
         <div data-intro="veil" className="intro-veil absolute inset-0 bg-black" />

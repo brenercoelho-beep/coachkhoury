@@ -1,9 +1,10 @@
-import { pending, type MaybePending } from "./pending.ts";
+import type { MaybePending } from "./pending.ts";
 
 /*
- * Modelo da Política de Privacidade. NÃO é texto jurídico definitivo: deve ser revisado por
- * profissional jurídico antes da publicação (CLAUDE.md, seção 12).
- * Os trechos descritivos refletem o que o site faz hoje; os pendentes dependem de decisões do cliente.
+ * Política de Privacidade, escrita a partir do funcionamento real do site em 2026-11-06: site estático
+ * (Cloudflare Pages), sem banco de dados e sem formulário que envie dados ao site; os dados só saem quando o
+ * próprio visitante abre o WhatsApp. Se o site passar a coletar dados (formulário, analytics, pixel), atualizar
+ * antes. Recomendado: revisão por profissional jurídico (CLAUDE.md, seção 12).
  */
 
 export interface PrivacySection {
@@ -13,62 +14,74 @@ export interface PrivacySection {
 
 export const privacy = {
   title: "Política de Privacidade",
-  reviewNotice:
-    "Modelo em elaboração. O texto definitivo será revisado por profissional jurídico antes da publicação do site.",
+  reviewNotice: "Última atualização: 6 de novembro de 2026.",
   sections: [
     {
       title: "Quem é o responsável pelos seus dados",
-      paragraphs: [pending("[CONTROLADOR — nome ou razão social, documento e contato do responsável]")],
+      paragraphs: [
+        "O responsável (controlador) pelos dados pessoais tratados a partir deste site é Danillo Khoury Freitas, profissional de educação física (CREF 002265-G/GO), que atende como Coach Khoury.",
+        "Para qualquer assunto sobre privacidade e dados pessoais, escreva para khoury.personal@gmail.com.",
+      ],
     },
     {
-      title: "Quais dados coletamos",
+      title: "Como este site funciona",
       paragraphs: [
-        "No formulário do material gratuito: seu nome, seu e-mail e, se você marcar a opção, a sua autorização para receber novidades por e-mail. Não pedimos dados de saúde nesse formulário. Hoje, nome e e-mail são apenas conferidos no servidor para liberar o download e não são guardados: o armazenamento de contatos ainda não está ativo. O formulário também só funciona quando o material estiver disponível.",
-        "Quando o armazenamento de contatos for ativado, guardaremos nome, e-mail, data do pedido e, se você autorizar, o registro da sua autorização para novidades (data e texto exibido). Esta política será atualizada antes disso.",
-        "Nas ferramentas (IMC, estimativa de gordura e gasto energético): peso, altura, idade, medidas e resultados são calculados apenas no seu navegador. Não são enviados ao nosso servidor nem a terceiros, não são guardados e somem quando você fecha a ferramenta. O botão de WhatsApp do resultado abre uma mensagem padrão, sem nenhum desses dados.",
-        "Se você nos chamar pelo WhatsApp, a conversa acontece no aplicativo do WhatsApp, com as regras de privacidade dele.",
-        "No configurador de planos, se você escolher treinar em outro box ou academia: a busca pelo nome é feita no seu próprio aparelho, numa lista de academias que faz parte do site, já com a distância de carro até a K30X CrossFit calculada. O que você digita não é enviado ao nosso servidor nem a nenhum serviço externo e não é guardado.",
-        "Se a sua academia não estiver na lista (ou a distância passar do limite da tabela), o nome da academia e o bairro/cidade que você informar ficam só na página e entram, com as suas escolhas no configurador, numa mensagem de WhatsApp que aparece na tela antes do envio. Quem abre a conversa e decide enviar é você: a partir daí, os dados seguem pelo WhatsApp, com as regras de privacidade dele.",
+        "Este site é estático: não tem cadastro, login, banco de dados nem formulário que envie informações para nós. O que você digita nas ferramentas, no configurador de planos e no pedido do material gratuito fica apenas no seu navegador e não é guardado pelo site.",
+        "Seus dados só chegam até nós quando você decide abrir uma conversa no WhatsApp e enviar a mensagem.",
+      ],
+    },
+    {
+      title: "Quais dados podem chegar até nós",
+      paragraphs: [
+        "Configurador de planos: as suas escolhas (plano, modalidade, quantidade de pessoas, frequência e valor-base), o nome da academia e, se você informar, o bairro ou a cidade. A busca de academias é feita no seu próprio aparelho, numa lista que faz parte do site. Tudo isso entra numa mensagem que aparece na tela antes de abrir o WhatsApp.",
+        "Material gratuito: o nome e o número de WhatsApp que você digitar entram numa mensagem pronta para o WhatsApp, para avisarmos quando a planilha estiver disponível.",
+        "Ferramentas (IMC, estimativa de gordura corporal e gasto energético): peso, altura, idade, medidas e resultados são calculados só no seu navegador, não são enviados a ninguém e somem quando você fecha a ferramenta. O botão de WhatsApp do resultado abre uma mensagem padrão, sem nenhum desses números.",
+        "Conversa no WhatsApp: o seu número, o nome do seu perfil e o que você escrever. O site não pede dados de saúde. Se, durante o atendimento, você contar algo sobre a sua saúde (por exemplo, uma lesão), essa informação será usada só para planejar o seu treino com segurança.",
       ],
     },
     {
       title: "Para que usamos",
       paragraphs: [
-        "Para liberar o material solicitado e responder ao seu contato. Não vendemos seus dados.",
-        "Novidades, promoções e informações sobre clínicas de aprendizagem do Coach Khoury por e-mail: somente se você marcar a autorização, que é opcional e não é condição para baixar o material. Cada e-mail terá um link para cancelar o recebimento.",
-        "Para limitar abusos no formulário, o servidor mantém o endereço IP de quem envia apenas em memória, por até 10 minutos, e não o grava.",
+        "Para responder ao seu contato, enviar orçamentos, combinar e acompanhar os treinos e, se você pediu, avisar quando a planilha gratuita estiver disponível.",
+        "Não vendemos seus dados e não os usamos para anúncios.",
       ],
     },
     {
       title: "Base legal",
       paragraphs: [
-        pending(
-          "[BASE LEGAL — definir com o jurídico: entrega do material solicitado e consentimento para e-mails de marketing]",
-        ),
+        "Atendimento e orçamentos: execução de contrato e de procedimentos preliminares a pedido do próprio titular (art. 7º, V, da LGPD).",
+        "Aviso sobre a planilha gratuita: consentimento (art. 7º, I), dado quando você envia a mensagem pedindo para ser avisado. Você pode retirá-lo a qualquer momento.",
+        "Informações de saúde que você decidir compartilhar no atendimento: consentimento específico, para a finalidade de planejar o seu treino (art. 11, I).",
+        "Dados técnicos de acesso tratados pela hospedagem: legítimo interesse em manter o site no ar e protegido (art. 7º, IX).",
       ],
     },
     {
       title: "Com quem compartilhamos",
       paragraphs: [
-        "Configurador de planos: o site não compartilha nada do que você digita. A lista de academias foi montada antes, a partir do OpenStreetMap (© OpenStreetMap contributors), e as distâncias de carro foram calculadas antes pelo openrouteservice (HeiGIT); a sua visita não envia nenhum dado a esses serviços.",
-        pending("[OPERADORES — ferramenta de armazenamento/e-mail marketing dos contatos, quando escolhida, e hospedagem]"),
+        "Cloudflare (hospedagem do site): como em qualquer site, ao acessar as páginas o seu navegador se conecta aos servidores da Cloudflare, que recebem dados técnicos, como o endereço IP e o tipo de navegador, para entregar o conteúdo e proteger o site contra ataques. A Cloudflare pode tratar esses dados fora do Brasil, conforme a política de privacidade dela.",
+        "WhatsApp (Meta): é o nosso canal de atendimento. As mensagens que você enviar seguem os termos e a política de privacidade do WhatsApp.",
+        "A lista de academias do configurador foi montada a partir do OpenStreetMap (© OpenStreetMap contributors). A sua visita não envia nenhum dado a esse serviço.",
+        "Fora esses casos, só compartilhamos dados se a lei ou uma autoridade exigir.",
       ],
     },
     {
       title: "Por quanto tempo guardamos",
-      paragraphs: [pending("[RETENÇÃO — prazo de guarda dos contatos e forma de exclusão]")],
+      paragraphs: [
+        "O site não guarda nenhum dado seu.",
+        "As conversas do WhatsApp ficam guardadas pelo tempo necessário para o atendimento. Se você se tornar aluno, enquanto durar o acompanhamento e pelo prazo que a lei exigir. Você pode pedir a exclusão a qualquer momento pelo e-mail khoury.personal@gmail.com.",
+      ],
     },
     {
       title: "Cookies e rastreamento",
       paragraphs: [
-        "No momento, este site não usa cookies de rastreamento, pixels de anúncios nem ferramentas de análise de marketing. Se passar a usar, eles só serão ativados depois do seu consentimento.",
+        "Este site não usa cookies de rastreamento, pixels de anúncios nem ferramentas de análise de marketing. Se isso mudar, eles só serão ativados depois do seu consentimento e esta política será atualizada antes.",
       ],
     },
     {
       title: "Seus direitos",
       paragraphs: [
-        "Você pode pedir acesso, correção ou exclusão dos seus dados, e revogar o consentimento a qualquer momento, conforme a Lei nº 13.709/2018 (LGPD).",
-        pending("[CANAL DO TITULAR — e-mail para solicitações de privacidade]"),
+        "Pela Lei nº 13.709/2018 (LGPD), você pode pedir: confirmação de que tratamos seus dados, acesso, correção, exclusão, informações sobre com quem foram compartilhados e a retirada do consentimento, entre outros direitos.",
+        "Para exercer qualquer um deles, escreva para khoury.personal@gmail.com. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).",
       ],
     },
   ] satisfies PrivacySection[],

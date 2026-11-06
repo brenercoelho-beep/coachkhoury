@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";
 import type { LeadMagnetContent } from "@/content/types";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { buildWhatsAppUrl, openWhatsApp } from "@/lib/whatsapp";
 import { WAITLIST_NAME_MAX, buildWaitlistMessage, validateWaitlist, type WaitlistField } from "@/lib/waitlist";
 import { FieldError } from "@/components/ui/FieldError";
 
@@ -42,8 +42,7 @@ export function WaitlistForm({ content, whatsapp, privacyHref }: WaitlistFormPro
 
     setErrors({});
     const url = buildWhatsAppUrl(whatsapp, buildWaitlistMessage(content.message, content.phoneLine, result.data));
-    // Nova aba no desktop; se o navegador bloquear, abre na mesma aba (no celular, o app do WhatsApp assume).
-    if (!window.open(url, "_blank", "noopener,noreferrer")) window.location.href = url;
+    openWhatsApp(url);
     setOpened(true);
   }
 

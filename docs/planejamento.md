@@ -26,7 +26,7 @@ Registro do planejamento da landing page. Fonte: briefing enviado pelo usuário 
 
 > Atualizado em 2026-10-07 (relatórios 10 e 11): a seção "Como treinar" virou o configurador de Planos e
 > Valores, e o WhatsApp oficial foi configurado.
-| Secundária | ainda não está pronto para contratar | "Quero minha planilha gratuita" | formulário nome + e-mail → download da planilha de 14 dias (em preparação; ver docs/material-gratuito.md) |
+| Secundária | ainda não está pronto para contratar | "Quero minha planilha gratuita" | "Em breve": nome + WhatsApp → mensagem pronta no WhatsApp; depois, download da planilha de 14 dias (ver docs/COMO-INSERIR-PLANILHA.md) |
 
 ## 3. Mapa de seções (ordem do funil)
 
@@ -54,12 +54,12 @@ Registro do planejamento da landing page. Fonte: briefing enviado pelo usuário 
 
 Lista viva: `npm run check:content`. Resumo:
 - Nome/razão social e documento; e-mail LGPD. (WhatsApp e CREF: configurados.)
-- PDF da planilha de 14 dias e destino de armazenamento dos contatos (ver docs/material-gratuito.md).
+- PDF da planilha de 14 dias (ver docs/COMO-INSERIR-PLANILHA.md).
 - Valores dos planos (planilhas e personal presencial), unidade do preço, regra do desconto do small group e
   regra de preço por distância (outro box/academia). Conteúdo da planilha de 14 dias.
 - Prova social real e autorizada (antes/depois, depoimentos, vídeos, números com fonte).
 - Texto jurídico da política (base legal, operadores, retenção), revisado por advogado.
-- Domínio (`NEXT_PUBLIC_SITE_URL`), favicon/logo reduzido, imagem Open Graph, fontes oficiais (se houver).
+- Fontes oficiais (se houver). Domínio (`site.seo.url` = https://coachkhoury.com), favicon e imagem Open Graph: feitos em 2026-11-06.
 
 ## 6. Copy proposta (a validar com o Coach)
 

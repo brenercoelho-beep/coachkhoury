@@ -29,7 +29,7 @@ export function SocialProof() {
           <PendingBlock item={proof.videos} />
         </div>
       ) : (
-        <div className="mt-12 md:mt-16">
+        <div id={proof.videosId} className="mt-12 md:mt-16">
           <TestimonialShowcase items={proof.videos} />
         </div>
       )}

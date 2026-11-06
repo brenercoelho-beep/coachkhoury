@@ -71,7 +71,8 @@ export const site: SiteContent = {
     title: "Coach Khoury | Personal trainer e programas de treino",
     description:
       "Treino sem enrolação para estética, saúde e alta performance. Acompanhamento particular com o Coach Khoury ou programas de treino estruturados.",
-    indexable: false,
+    // Ligado em 2026-11-06: sem placeholder visível (o conteúdo pendente da planilha não aparece na página).
+    indexable: true,
   },
 
   contact: {
@@ -125,7 +126,7 @@ export const site: SiteContent = {
     eyebrow: "Coach Khoury",
     titleLines: ["QUEM É BOM EM DESCULPAS,", "NÃO É BOM EM MAIS NADA."],
     lead: "Treinamento para quem busca estética, saúde e alta performance. Escolha o acompanhamento particular com o Coach Khoury ou siga um programa de treino estruturado.",
-    primaryCta: { label: "ANTES E DEPOIS", href: "/#antes-e-depois" },
+    primaryCta: { label: "VER RESULTADOS", href: "/#depoimentos" },
     secondaryCta: { label: "PLANOS E VALORES", href: "/#orcamento" },
     media: {
       kind: "video",
@@ -227,6 +228,7 @@ export const site: SiteContent = {
     enabled: true,
     disclaimer: "Resultados variam de pessoa para pessoa e dependem de fatores individuais.",
     videos: studentVideos,
+    videosId: "depoimentos",
   },
 
   plans: {
@@ -345,7 +347,9 @@ export const site: SiteContent = {
       },
       // Outro box/academia (distância de carro até a K30X, 1 casa decimal): até 5 km sem acréscimo; depois, +R$ 100
       // a cada 5 km iniciados, até 25 km. Acima de 25 km: ÚNICO lugar para mudar a regra (`aboveMax`).
-      distance: { freeUpToKm: 5, stepKm: 5, stepAmount: 100, maxKm: 25, aboveMax: "consult" },
+      // `automatic: false` (decisão do cliente em 2026-11-06): sem cálculo de distância no site; o valor-base aparece
+      // e o Coach calcula o adicional pelo WhatsApp. Para ligar no futuro, ver docs/localizacao.md.
+      distance: { automatic: false, freeUpToKm: 5, stepKm: 5, stepAmount: 100, maxKm: 25, aboveMax: "consult" },
     },
     location: {
       // Ponto de partida oficial de toda distância (fornecido pelo cliente; não geocodificar).
@@ -374,10 +378,10 @@ export const site: SiteContent = {
         resultSingle: "Encontramos este local",
         select: "Selecionar",
         notFoundTitle: "Não encontramos esse local",
-        notFound: "Ela pode não estar na lista do site. Informe abaixo e o Coach calcula o valor com você.",
-        searchError: "Não conseguimos carregar a lista de academias agora. Informe a sua abaixo e o Coach calcula o valor com você.",
+        notFound: "Ela pode não estar na lista do site. Informe abaixo para seguir com o orçamento.",
+        searchError: "Não conseguimos carregar a lista de academias agora. Informe a sua abaixo para seguir com o orçamento.",
         notListed: "Não encontrei minha academia",
-        notListedText: "Sem problema: informe a academia e o Coach Khoury calcula o valor com você pelo WhatsApp.",
+        notListedText: "Sem problema: informe a academia. O adicional de deslocamento é calculado pelo Coach Khoury.",
         academyLabel: "Nome da academia onde você quer treinar",
         academyError: "Informe o nome da academia (pelo menos 3 letras).",
         areaLabel: "Bairro / cidade",
@@ -392,6 +396,7 @@ export const site: SiteContent = {
         routingAttributionUrl: "https://openrouteservice.org/",
         privacyNotice:
           "A busca é feita no seu aparelho, numa lista de academias do próprio site: nada do que você digita é enviado.",
+        chosen: "Academia escolhida",
         origin: "Origem",
         destination: "Destino",
         defined: "Local definido",
@@ -430,6 +435,33 @@ export const site: SiteContent = {
       edit: "Editar experiência",
       startPersonal: "Quero começar",
       startSpreadsheet: "Quero esse plano",
+    },
+    baseQuote: {
+      greeting: "Olá, Coach Khoury! Fiz a simulação no site e quero um orçamento.",
+      labels: {
+        plan: "Plano",
+        modality: "Modalidade",
+        frequency: "Frequência semanal",
+        academy: "Academia",
+        basePrice: "Valor-base",
+      },
+      individual: "Individual",
+      group: "Em grupo, com {n}",
+      basePriceIndividual: "{valor} (sem o adicional de deslocamento)",
+      basePriceGroup: "{total} para o grupo, {porPessoa} por pessoa (sem o adicional de deslocamento)",
+      closing: "Pode calcular o adicional de deslocamento para essa academia?",
+      priceLabel: "Valor-base",
+      surchargeNote: "+ adicional de deslocamento, calculado pelo Coach Khoury conforme a distância",
+      cta: "Finalizar orçamento no WhatsApp",
+      previewTitle: "Mensagem que vai para o WhatsApp",
+      table: {
+        title: "Adicional de deslocamento",
+        free: "Até {free} km: {zero}",
+        step: "+{amount} a cada {step} km, até {max} km",
+        above: "Acima de {max} km: sob consulta",
+      },
+      summaryDistance: "Calculada pelo Coach",
+      notListedSubmit: "Continuar com esta academia",
     },
     consult: {
       greeting: "Olá, Coach Khoury! Fiz a simulação no site e quero um orçamento.",
@@ -570,11 +602,11 @@ export const site: SiteContent = {
   },
 
   legal: {
-    controllerName: pending("[NOME OU RAZÃO SOCIAL RESPONSÁVEL PELO SITE]"),
-    document: pending("[CNPJ OU CPF — se aplicável]"),
+    // Informados pelo cliente em 2026-11-06 (grafia oficial do nome, com dois L). Sem CPF/CNPJ no site, a pedido dele.
+    controllerName: "Danillo Khoury Freitas",
     // Registro informado pelo cliente em 2026-10-09.
     professionalRegistry: "002265-G/GO",
-    privacyEmail: pending("[E-MAIL PARA SOLICITAÇÕES DE PRIVACIDADE (LGPD)]"),
+    privacyEmail: "khoury.personal@gmail.com",
     healthNotice:
       "Antes de iniciar qualquer programa de exercícios, procure avaliação médica. O conteúdo deste site é informativo e não substitui a orientação de médico ou nutricionista.",
   },

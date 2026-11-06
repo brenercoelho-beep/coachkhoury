@@ -1,12 +1,11 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { site } from "@/content/site";
 import { siteCta } from "@/lib/site-cta";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { HeroIntro } from "@/components/media/HeroIntro";
 import { HeroMedia } from "@/components/media/HeroMedia";
 
-/** `backdrop` troca só a mídia de fundo da abertura; usado apenas pela rota experimental /hero-test. */
-export function Hero({ backdrop }: { backdrop?: ReactNode } = {}) {
+export function Hero() {
   const { hero, brand } = site;
 
   const content = (
@@ -53,7 +52,7 @@ export function Hero({ backdrop }: { backdrop?: ReactNode } = {}) {
       className={`theme-dark relative overflow-clip ${hero.intro ? "hero-with-intro" : ""}`}
     >
       {hero.intro ? (
-        <HeroIntro intro={hero.intro} backdrop={backdrop}>
+        <HeroIntro intro={hero.intro}>
           {content}
         </HeroIntro>
       ) : (

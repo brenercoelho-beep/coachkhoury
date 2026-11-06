@@ -33,18 +33,21 @@ src/
     pending.ts              Marcador de conteúdo pendente: pending("[...]")
     site.ts                 Conteúdo do cliente atual (Coach Khoury)
     privacy.ts              Modelo da Política de Privacidade (a revisar por jurídico)
-  lib/                      Lógica pura e testada (WhatsApp, CTAs, formulário, material gratuito, calculators/ = fórmulas); leads/ = armazenamento
+  config/planilha.ts        Liga o download do material gratuito (ver docs/COMO-INSERIR-PLANILHA.md)
+  data/                     Base de academias do configurador (ver docs/localizacao.md)
+  lib/                      Lógica pura e testada (WhatsApp, CTAs, configurador, lista de espera, calculators/ = fórmulas)
   components/
     ui/                     Peças base: ButtonLink, SectionHeader, Pending, Reveal, FieldError
     layout/                 SiteHeader, MobileMenu, SiteFooter
     media/HeroMedia.tsx     Ponto de extensão da mídia do hero
     sections/               Uma seção da landing por arquivo
-    forms/LeadForm.tsx      Formulário do material gratuito
+    forms/WaitlistForm.tsx  Material gratuito "Em breve": nome + WhatsApp → mensagem pronta no WhatsApp
     tools/                  Ferramentas interativas (IMC, gordura, calorias) em modal; ver docs/ferramentas.md
-  app/                      Rotas: layout, home, política de privacidade, robots, sitemap
+  app/                      Rotas: layout, home, política de privacidade, robots, sitemap, ícones e imagem Open Graph
 public/brand/               Arquivos da marca (logo, hashtag)
 public/media/khoury/images/ Fotos editoriais (ver docs/fotos.md)
-public/material-gratuito/   PDF do material gratuito (ver docs/material-gratuito.md)
+public/downloads/           PDF do material gratuito, quando existir (ver docs/COMO-INSERIR-PLANILHA.md)
+public/_headers             Cabeçalhos de segurança e cache (lidos pelo Cloudflare Pages)
 scripts/check-pending-content.mjs   Lista o conteúdo pendente antes de publicar
 docs/identidade-visual/     Arquivo oficial da marca e artes extraídas
 ```
@@ -72,7 +75,7 @@ Nenhum componente contém texto de uma marca: tudo vem de `site.ts`.
 
 O que o cliente ainda não forneceu é declarado com `pending("[TÍTULO — instrução]")`, nunca com texto inventado.
 - Na tela, aparece como um bloco tracejado "Conteúdo pendente" (componentes `PendingBlock`/`PendingInline`).
-- `npm run check:content` lista todos os itens e **falha** enquanto houver algum (ou se `NEXT_PUBLIC_SITE_URL` não estiver definida): rodar antes de publicar.
+- `npm run check:content` lista todos os itens e **falha** enquanto houver algum: rodar antes de publicar.
 - Enquanto houver pendências, `seo.indexable` fica `false` (gera `noindex` e `robots.txt` bloqueando tudo).
 
 ## 5. Temas por seção
@@ -125,14 +128,18 @@ Quando `content.hero.intro` existe, `Hero.tsx` envolve o conteúdo do hero com `
 - **Para outra marca:** fornecer um SVG com uma camada por id, o `viewBox` no sistema de coordenadas dos
   paths, o vídeo e um pôster (frame do próprio vídeo).
 
-## 7. Formulário e envio
+## 7. Site estático, formulários e envio
 
-`LeadForm` (nome + e-mail + consentimento de marketing opcional) valida no navegador e envia para
-`POST /api/material-gratuito`, que valida de novo no servidor (`lib/lead-validation.ts`), aplica honeypot, origem e
-rate limiting (`lib/api-guard.ts`), confere se o PDF existe (`lib/public-file.ts`) e só então libera o download
-(`lib/free-material.ts`, com testes). O armazenamento dos contatos é a interface `LeadStore`
-(`lib/leads/store.ts`), hoje **sem provedor**: nada é guardado e a interface diz isso. Detalhes, limitações e o que
-falta para ativar: `docs/material-gratuito.md`.
+O site é exportado como **estático** (`output: "export"` no `next.config.ts`; `npm run build` gera `out/`) e
+publicado no Cloudflare Pages. Não há servidor, rotas de API, banco de dados nem envio de dados ao site:
+- **Material gratuito "Em breve"** (`WaitlistForm`, `lib/waitlist.ts`): valida nome e WhatsApp no navegador e abre o
+  WhatsApp do Coach com a mensagem pronta. Com `PLANILHA_DISPONIVEL` e o PDF em `public/downloads/`, a seção vira
+  download direto (`lib/public-file.ts` confere o arquivo no build).
+- **Configurador de planos**: busca local de academias e mensagem pronta para o WhatsApp (`docs/localizacao.md`).
+- **Cabeçalhos de segurança**: `public/_headers` (o `headers()` do Next não existe em export estático).
+
+As rotas de API e os módulos de servidor anteriores (formulário de e-mail, Google Places) foram retirados em
+2026-11-06 e estão guardados fora do projeto, em `../backup-fitness-premium/`.
 
 ## 8. Preparação para o futuro (não implementado)
 
@@ -146,9 +153,10 @@ e revisão de segurança/LGPD antes de começar.
 | Comando | O que faz |
 |---|---|
 | `npm run dev` | Servidor de desenvolvimento |
-| `npm run build` / `npm start` | Build de produção / servidor de produção |
+| `npm run build` | Gera o site estático em `out/` (pasta publicada no Cloudflare Pages) |
 | `npm run typecheck` | TypeScript sem emitir arquivos |
 | `npm run lint` | ESLint |
 | `npm test` | Testes unitários (`src/**/*.test.ts`) |
 | `npm run check` | typecheck + lint + testes |
-| `npm run check:content` | Lista o conteúdo pendente e exige `NEXT_PUBLIC_SITE_URL`; falha se faltar algo |
+| `npm run check:content` | Lista o conteúdo pendente; falha se faltar algo |
+| `npm run academias` | Atualiza a base de academias do configurador (OpenStreetMap); ver docs/localizacao.md |

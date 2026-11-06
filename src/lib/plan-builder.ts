@@ -16,7 +16,7 @@ import { buildWhatsAppUrl } from "./whatsapp.ts";
 
 /**
  * Local escolhido em "Outro box / academia". Existe só durante a visita (estado da página), nunca é
- * guardado. A distância é a estimada pelo fornecedor (hoje, linha reta) e é o que entra no preço.
+ * guardado. A distância (de carro, pré-calculada) só entra no preço com `pricing.distance.automatic`.
  */
 export interface PlaceSelection {
   name: string;
@@ -185,10 +185,20 @@ export function distanceCharge(distanceKm: number, rule: DistanceSurchargeRule):
 export interface PersonalPrice {
   /** Valor da tabela (local + frequência). */
   base: number;
-  /** Acréscimo de deslocamento (0 na K30X). */
+  /** Acréscimo de deslocamento (0 na K30X e enquanto ele estiver a calcular). */
   surcharge: number;
   /** Valor individual mensal: base + acréscimo. */
   individual: number;
+  /**
+   * Outra academia com o cálculo automático desligado: o valor é só o valor-base e o adicional de deslocamento é
+   * calculado pelo Coach (WhatsApp).
+   */
+  surchargePending: boolean;
+}
+
+/** Cálculo automático do adicional pela distância está ligado? (`pricing.distance.automatic`) */
+export function isDistanceAutomatic(content: Pick<PlansContent, "pricing">): boolean {
+  return content.pricing.distance.automatic;
 }
 
 /** Valor individual do personal (antes do grupo). `undefined` se faltar frequência, local ou distância. */
@@ -199,12 +209,13 @@ export function personalPrice(
   const { frequency, location } = selection;
   if (selection.method !== "personal" || !frequency || !location) return undefined;
   const base = content.pricing.personal[location][frequency];
-  if (!chargesDistance(selection, content.options)) return { base, surcharge: 0, individual: base };
+  if (!chargesDistance(selection, content.options)) return { base, surcharge: 0, individual: base, surchargePending: false };
+  if (!isDistanceAutomatic(content)) return { base, surcharge: 0, individual: base, surchargePending: true };
   if (selection.place?.confirmation === "pending") return undefined;
   const km = selection.place?.distanceKm;
   const charge = km === undefined ? undefined : distanceCharge(km, content.pricing.distance);
   if (charge?.kind !== "price") return undefined;
-  return { base, surcharge: charge.surcharge, individual: base + charge.surcharge };
+  return { base, surcharge: charge.surcharge, individual: base + charge.surcharge, surchargePending: false };
 }
 
 export interface GroupPrice {
@@ -313,6 +324,8 @@ export function consultReason(
   selection: PlanSelection,
   content: Pick<PlansContent, "options" | "pricing">,
 ): ConsultReason | undefined {
+  // Sem cálculo automático não há "sob consulta": há valor-base + adicional calculado pelo Coach.
+  if (!isDistanceAutomatic(content)) return undefined;
   const place = externalPlace(selection, content.options);
   if (!place) return undefined;
   if (place.confirmation === "pending") return "not-listed";
@@ -362,6 +375,59 @@ export function buildConsultMessage(
   return [consult.greeting, ...lines, closing].join("\n");
 }
 
+/** Valor-base + adicional a calcular: a cotação é de outra academia com o cálculo automático desligado. */
+export function hasPendingSurcharge(quote: PlanQuote | undefined): quote is Extract<PlanQuote, { kind: "personal" }> {
+  return quote?.kind === "personal" && quote.surchargePending;
+}
+
+/**
+ * Mensagem do WhatsApp para outra academia sem cálculo automático: plano, modalidade (individual ou em grupo com
+ * X pessoas), frequência semanal, academia (+ bairro/cidade) e valor-base, terminando com o pedido do adicional.
+ * `undefined` se a seleção não estiver nesse caso.
+ */
+export function buildBaseQuoteMessage(
+  selection: PlanSelection,
+  content: Pick<PlansContent, "options" | "pricing" | "baseQuote" | "labels">,
+): string | undefined {
+  const quote = quotePlan(selection, content);
+  const place = externalPlace(selection, content.options);
+  if (!hasPendingSurcharge(quote) || !place) return undefined;
+  const { options, baseQuote, labels } = content;
+  const text = baseQuote.labels;
+  const per = (value: number) => `${formatMoney(value)}${labels.perMonth}`;
+  const modality = quote.group
+    ? baseQuote.group.replace("{n}", peopleText(quote.group.people, labels))
+    : baseQuote.individual;
+  const basePrice = quote.group
+    ? baseQuote.basePriceGroup.replace("{total}", per(quote.group.total)).replace("{porPessoa}", per(quote.group.perPerson))
+    : baseQuote.basePriceIndividual.replace("{valor}", per(quote.individual));
+
+  const lines = [
+    [text.plan, optionLabel(options, "method", selection.method)],
+    [text.modality, modality],
+    [text.frequency, optionLabel(options, "frequency", selection.frequency)],
+    [text.academy, place.address ? `${place.name} — ${place.address}` : place.name],
+    [text.basePrice, basePrice],
+  ]
+    .filter((entry): entry is [string, string] => Boolean(entry[1]))
+    .map(([label, value]) => `• ${label}: ${value}`);
+
+  return [baseQuote.greeting, ...lines, baseQuote.closing].join("\n");
+}
+
+/** Tabela de referência do adicional, em texto ("Até 5 km: R$ 0", "+R$ 100 a cada 5 km, até 25 km", …). */
+export function surchargeTable(rule: DistanceSurchargeRule, text: PlansContent["baseQuote"]["table"]): string[] {
+  const km = (value: number) => String(value).replace(".", ",");
+  const fill = (template: string) =>
+    template
+      .replace("{free}", km(rule.freeUpToKm))
+      .replace("{zero}", formatMoney(0))
+      .replace("{amount}", formatMoney(rule.stepAmount))
+      .replace("{step}", km(rule.stepKm))
+      .replace("{max}", km(rule.maxKm));
+  return [fill(text.free), fill(text.step), ...(rule.aboveMax === "consult" ? [fill(text.above)] : [])];
+}
+
 function peopleText(people: number, labels: PlansContent["labels"]): string {
   return `${people} ${people === 1 ? labels.person : labels.people}`;
 }
@@ -369,7 +435,7 @@ function peopleText(people: number, labels: PlansContent["labels"]): string {
 /** Linhas do resumo "Sua experiência" (as escolhas); os valores ficam no bloco de investimento. */
 export function summaryRows(
   selection: PlanSelection,
-  content: Pick<PlansContent, "options" | "summaryLabels" | "labels" | "location">,
+  content: Pick<PlansContent, "options" | "summaryLabels" | "labels" | "location" | "pricing" | "baseQuote">,
 ): SummaryRow[] {
   const { options, summaryLabels, labels, location } = content;
   const row = (step: SummaryRow["step"], value: string | undefined): SummaryRow[] =>
@@ -395,7 +461,12 @@ export function summaryRows(
   const place = externalPlace(selection, options);
   if (place) {
     rows.push(...row("academy", place.name), ...row("address", place.address));
-    rows.push(...row("distance", place.distanceKm === undefined ? labels.pricePending : formatDistance(place.distanceKm)));
+    const distance = !isDistanceAutomatic(content)
+      ? content.baseQuote.summaryDistance
+      : place.distanceKm === undefined
+        ? labels.pricePending
+        : formatDistance(place.distanceKm);
+    rows.push(...row("distance", distance));
   } else if (!chargesDistance(selection, options) && selection.location && !isPending(location.origin)) {
     // K30X: o box do Khoury, sem distância a cobrar.
     rows.push(...row("address", location.origin.address));

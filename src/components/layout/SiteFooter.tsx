@@ -74,7 +74,17 @@ export function SiteFooter() {
               </Link>
             </li>
             <li className="text-sm leading-relaxed text-fg-muted">
-              Seus dados (LGPD): <LegalValue value={legal.privacyEmail} />
+              Seus dados (LGPD):{" "}
+              {isPending(legal.privacyEmail) ? (
+                <PendingInline item={legal.privacyEmail} />
+              ) : (
+                <a
+                  href={`mailto:${legal.privacyEmail}`}
+                  className="inline-flex min-h-11 items-center break-all font-semibold text-fg underline-offset-4 hover:text-brand hover:underline"
+                >
+                  {legal.privacyEmail}
+                </a>
+              )}
             </li>
           </ul>
         </div>
@@ -87,10 +97,14 @@ export function SiteFooter() {
             <span>
               © {year} <LegalValue value={legal.controllerName} />
             </span>
-            <span aria-hidden="true" className="hidden sm:inline">·</span>
-            <span>
-              <LegalValue value={legal.document} />
-            </span>
+            {legal.document && (
+              <>
+                <span aria-hidden="true" className="hidden sm:inline">·</span>
+                <span>
+                  <LegalValue value={legal.document} />
+                </span>
+              </>
+            )}
             <span aria-hidden="true" className="hidden sm:inline">·</span>
             <span>
               CREF: <LegalValue value={legal.professionalRegistry} />

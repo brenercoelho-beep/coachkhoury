@@ -4,7 +4,7 @@ import { siteUrl } from "@/lib/site-url";
 // Export estático: gerado uma vez no build.
 export const dynamic = "force-static";
 
-// A política de privacidade entra no sitemap quando for revisada e deixar de ser noindex.
+// Só a página inicial: a política de privacidade é noindex (página legal, acessível pelo rodapé).
 export default function sitemap(): MetadataRoute.Sitemap {
   return [{ url: `${siteUrl}/`, changeFrequency: "monthly", priority: 1 }];
 }

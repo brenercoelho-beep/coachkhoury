@@ -221,6 +221,8 @@ export interface SocialProofContent extends SectionIntro {
   disclaimer: string;
   /** Vitrine de depoimentos em vídeo; cada vídeo já traz o relato e o antes e depois da aluna. */
   videos: MaybePending<StudentVideo[]>;
+  /** Âncora da vitrine (ex.: botão "Ver resultados" do hero leva direto aos vídeos). */
+  videosId: string;
 }
 
 /*
@@ -290,6 +292,12 @@ export interface SpreadsheetPrice {
  * até `freeUpToKm`, nada; acima, `stepAmount` a cada `stepKm` iniciados — `ceil((d − livre) / passo) × valor`.
  */
 export interface DistanceSurchargeRule {
+  /**
+   * Cálculo automático do adicional pela distância de carro (base de academias com distância pré-calculada,
+   * docs/localizacao.md). `false` (hoje): o site mostra o valor-base e o Coach calcula o adicional pelo WhatsApp;
+   * a tabela abaixo só é exibida como referência. A K30X nunca tem adicional.
+   */
+  automatic: boolean;
   freeUpToKm: number;
   stepKm: number;
   stepAmount: number;
@@ -360,6 +368,8 @@ export interface PlanLocationLabels {
   routingAttribution: string;
   routingAttributionUrl: string;
   privacyNotice: string;
+  /** Título do local já escolhido, ao voltar para a tela (cálculo automático desligado). */
+  chosen: string;
   origin: string;
   destination: string;
   defined: string;
@@ -438,8 +448,34 @@ export interface PlansContent extends SectionIntro {
     startSpreadsheet: string;
   };
   /**
-   * Valor sob consulta (academia fora da lista, sem distância ou acima de `pricing.distance.maxKm`): mensagem do
-   * WhatsApp montada por `buildConsultMessage` (lib/plan-builder.ts) e textos do botão e do resumo.
+   * Outra academia com cálculo automático DESLIGADO (`pricing.distance.automatic: false`): o resultado mostra o
+   * valor-base, a nota do adicional e a tabela; a mensagem é montada por `buildBaseQuoteMessage`.
+   */
+  baseQuote: {
+    greeting: string;
+    labels: { plan: string; modality: string; frequency: string; academy: string; basePrice: string };
+    individual: string;
+    /** "{n}" = "3 pessoas". */
+    group: string;
+    /** "{valor}" = valor-base mensal ("R$ 1.400/mês"). */
+    basePriceIndividual: string;
+    /** "{total}" e "{porPessoa}" = valores do grupo sobre o valor-base. */
+    basePriceGroup: string;
+    closing: string;
+    priceLabel: string;
+    surchargeNote: string;
+    cta: string;
+    previewTitle: string;
+    /** Tabela de referência: "{free}", "{step}", "{amount}", "{max}" vêm de `pricing.distance`. */
+    table: { title: string; free: string; step: string; above: string };
+    /** Linha "Distância" do resumo. */
+    summaryDistance: string;
+    /** Botão do formulário "Não encontrei minha academia". */
+    notListedSubmit: string;
+  };
+  /**
+   * Valor sob consulta, só com cálculo automático LIGADO (academia fora da lista, sem distância ou acima de
+   * `pricing.distance.maxKm`): mensagem do WhatsApp montada por `buildConsultMessage` (lib/plan-builder.ts).
    */
   consult: {
     greeting: string;
@@ -496,15 +532,15 @@ export interface ToolsContent extends SectionIntro {
 }
 
 /**
- * Material gratuito para download. O arquivo fica em `public/` (sem serviços de terceiros); enquanto ele não
- * existir, a seção mostra "material em preparação" e o formulário fica desativado. Ver docs/material-gratuito.md.
+ * Material gratuito. Com `PLANILHA_DISPONIVEL` (src/config/planilha.ts) e o PDF em `public/downloads/`, vira download
+ * direto; senão, estado "Em breve" com lista de espera pelo WhatsApp. Ver docs/COMO-INSERIR-PLANILHA.md.
  */
 export interface LeadMagnetContent extends SectionIntro {
   enabled: boolean;
   offerName: string;
   bullets: MaybePending<string[]>;
   file: {
-    /** Caminho público (ex.: "/material-gratuito/planilha.pdf" → public/material-gratuito/planilha.pdf). */
+    /** Caminho público (ex.: "/downloads/planilha.pdf" → public/downloads/planilha.pdf). */
     href: string;
     /** Nome sugerido ao navegador no download. */
     downloadName: string;
@@ -559,9 +595,10 @@ export interface FinalCtaContent {
 }
 
 export interface LegalContent {
-  /** Nome ou razão social responsável pelo site. */
+  /** Nome ou razão social responsável pelo site (controlador, LGPD). */
   controllerName: MaybePending<string>;
-  document: MaybePending<string>;
+  /** CPF/CNPJ: opcional, só aparece no rodapé se preenchido. */
+  document?: MaybePending<string>;
   professionalRegistry: MaybePending<string>;
   privacyEmail: MaybePending<string>;
   healthNotice: string;

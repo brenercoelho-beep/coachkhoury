@@ -30,7 +30,7 @@ describe("resolveCta", () => {
     for (const cta of contactCtas) {
       assert.ok(resolveCta(cta, site.contact, "#contato").href.startsWith("https://wa.me/5562981278294?text="));
     }
-    assert.equal(resolveCta(site.hero.primaryCta, site.contact, "#contato").href, "/#antes-e-depois");
+    assert.equal(resolveCta(site.hero.primaryCta, site.contact, "#contato").href, "/#depoimentos");
     assert.equal(resolveCta(site.hero.secondaryCta, site.contact, "#contato").href, "/#orcamento");
   });
 

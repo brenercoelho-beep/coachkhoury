@@ -247,6 +247,8 @@ export function PlanBuilder({ content, contact, fallbackHref }: PlanBuilderProps
               <PlacePicker
                 labels={content.location.labels}
                 consultLabels={content.consult}
+                automatic={content.pricing.distance.automatic}
+                notListedSubmit={content.baseQuote.notListedSubmit}
                 consultFor={(place) => {
                   const withPlace = { ...selection, place };
                   const reason = consultReason(withPlace, content);
@@ -337,6 +339,9 @@ export function PlanBuilder({ content, contact, fallbackHref }: PlanBuilderProps
                     )}
                     {screen === "groupSize" && selection.groupSize !== undefined && needsConsult(selection, content) && (
                       <p className="pv-group-pending">{labels.groupPending}</p>
+                    )}
+                    {screen === "groupSize" && quote?.kind === "personal" && quote.surchargePending && (
+                      <p className="pv-group-pending">{content.baseQuote.surchargeNote}</p>
                     )}
                     {screen === "location" && selection.location === "box-khoury" && origin && (
                       <div className="pv-k30x">
