@@ -47,7 +47,8 @@ export const site: SiteContent = {
   brand: {
     name: "Coach Khoury",
     themeColor: "#000000",
-    logo: { src: "/brand/coach-khoury-logo.svg", width: 742, height: 390, alt: "Coach Khoury" },
+    // Mesmo arquivo da abertura (logo com halteres vermelhos); proporção do viewBox: 15078 × 8089.
+    logo: { src: "/brand/logo-coach-khoury-halteres-vermelhos.svg", width: 746, height: 400, alt: "Coach Khoury" },
     hashtags: ["TEAMKHOURY"],
     hashtagArt: {
       src: "/brand/team-khoury-hashtag.svg",

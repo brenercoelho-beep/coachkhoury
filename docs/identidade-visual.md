@@ -45,7 +45,7 @@ Por isso, em fundo claro, o destaque de texto vira preto (`--accent-text`), e os
 
 | Elemento | Descrição | Arquivo extraído | Uso no site |
 |---|---|---|---|
-| Logo "COACH KHOURY" | letras pesadas em caixa alta, recortadas, com uma barra olímpica atravessando o nome; letras brancas, contorno cinza `#4D4D4D`, barra preta com detalhes brancos | `public/brand/coach-khoury-logo.svg` | cabeçalho, menu mobile, rodapé |
+| Logo "COACH KHOURY" (versão com halteres vermelhos, 2026-11-06) | letras pesadas em caixa alta, recortadas, com uma barra olímpica atravessando o nome; letras brancas, barra e anilhas vermelhas com contorno preto. Camadas por id: `letras-1` (COACH), `letras-2` (KHOURY), `barra-vermelho` e `barra-contorno` | `public/brand/logo-coach-khoury-halteres-vermelhos.svg` | abertura (montagem), cabeçalho, menu mobile, rodapé, favicon e ícones. A versão anterior (barra preta) está em `../backup-fitness-premium/logo-antiga/` e ainda aparece na imagem de compartilhamento (`src/app/opengraph-image.jpg`) |
 | Hashtag **#TEAMKHOURY** | letras brancas com textura de pincel, "#" cinza, contorno preto (estilo adesivo) | `public/brand/team-khoury-hashtag.svg` | seção final (CTA), texto no rodapé |
 | Selo **KBOX CrossFit** | kettlebell com "K" + "KBOX" e "CrossFit" espaçado; branco com contorno preto | `docs/identidade-visual/kbox-crossfit.svg` | **não usado** — ver pendências |
 | Perfil **@khoury_crossfit** (arte do PDF) | texto branco com contorno preto | `docs/identidade-visual/instagram-handle.svg` | não usado: o perfil oficial informado pelo cliente em 2026-10-09 é **@coachkhourytreinador** (texto no rodapé) |
