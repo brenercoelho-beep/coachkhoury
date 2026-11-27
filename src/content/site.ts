@@ -104,6 +104,7 @@ export const site: SiteContent = {
         poster: { src: "/videos/khoury-background-poster.webp", width: 1280, height: 720, alt: "" },
       },
       logo: {
+        // Camadas com cor e fill-rule próprios, sem clipPath nem classes (requisito do Safari: ver HeroIntro em types.ts).
         src: "/brand/logo-coach-khoury-halteres-vermelhos.svg",
         viewBox: "6468 -13654 15078 8089",
         fillRule: "evenodd",

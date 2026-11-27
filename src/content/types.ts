@@ -107,7 +107,11 @@ export interface HeroIntro {
   /** Vídeo decorativo, mudo, em loop (também no celular); o pôster cobre o carregamento e o movimento reduzido. */
   video: { src: string; type: string; poster: ImageAsset };
   logo: {
-    /** SVG com uma camada por elemento, referenciadas por id (via `<use>`, sem alterar o arquivo). */
+    /**
+     * SVG com uma camada por elemento, referenciadas por id (via `<use>` externo). O arquivo precisa ser autossuficiente:
+     * cores e `fill-rule` como atributos de cada camada, sem `<style>`/classes e sem `clip-path="url(#…)"`. O Safari
+     * (WebKit) não aplica estilos nem recortes do documento externo num `<use>`: letras sumiam e a barra virava uma faixa.
+     */
     src: string;
     /** viewBox no sistema de coordenadas dos paths (já descontado o transform do grupo, se houver). */
     viewBox: string;
