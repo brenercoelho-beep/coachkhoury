@@ -1,4 +1,4 @@
-import { validateWaitlist, type WaitlistData } from "./waitlist.ts";
+import { formatBrazilianPhone, validateWaitlist, type WaitlistData } from "./waitlist.ts";
 
 /*
  * Planilhas gratuitas: nome e WhatsApp liberam os downloads e ficam só no navegador (sessionStorage, para não pedir de
@@ -7,10 +7,14 @@ import { validateWaitlist, type WaitlistData } from "./waitlist.ts";
 
 const STORAGE_KEY = "coach-khoury:material-gratuito";
 
-/** "{nome}" e "{planilha}" trocados na mensagem do WhatsApp. */
-export function buildDownloadMessage(template: string, name: string, planilhaTitle: string): string {
+/**
+ * "{nome}" e "{planilha}" trocados na mensagem do WhatsApp. O WhatsApp informado segue numa linha própria: quem envia
+ * de outro aparelho continua identificável (mesmo formato da lista de espera).
+ */
+export function buildDownloadMessage(template: string, phoneLine: string, data: WaitlistData, planilhaTitle: string): string {
   // Replacer em função: um nome com "$&" não vira padrão especial do replace.
-  return template.replace("{nome}", () => name).replace("{planilha}", () => planilhaTitle);
+  const message = template.replace("{nome}", () => data.name).replace("{planilha}", () => planilhaTitle);
+  return `${message}\n${phoneLine.replace("{whatsapp}", () => formatBrazilianPhone(data.whatsapp))}`;
 }
 
 export function firstName(name: string): string {

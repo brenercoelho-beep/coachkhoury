@@ -189,7 +189,7 @@ export function FreeDownloads({ content, offerName, planilhas, whatsapp, privacy
             <button
               type="button"
               onClick={() =>
-                openWhatsApp(buildWhatsAppUrl(whatsapp, buildDownloadMessage(content.message, lead.name, started.title)))
+                openWhatsApp(buildWhatsAppUrl(whatsapp, buildDownloadMessage(content.message, content.phoneLine, lead, started.title)))
               }
               className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-sm bg-white px-5 py-3 font-bold text-black transition-colors duration-200 hover:bg-brand hover:text-on-brand sm:w-auto"
             >

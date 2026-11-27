@@ -592,6 +592,8 @@ export interface LeadMagnetContent extends SectionIntro {
     notifyLabel: string;
     /** Mensagem do WhatsApp; "{nome}" e "{planilha}" são trocados. */
     message: string;
+    /** Linha acrescentada à mensagem; "{whatsapp}" é trocado pelo número digitado. */
+    phoneLine: string;
     retryText: string;
     retryLabel: string;
   };

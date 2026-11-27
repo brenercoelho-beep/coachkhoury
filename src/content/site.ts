@@ -546,6 +546,7 @@ export const site: SiteContent = {
     intro:
       "Quatro planilhas gratuitas, de Musculação e de Cross Training, nas versões feminina e masculina. Escolha a sua e dê o primeiro passo para construir sua rotina.",
     enabled: true,
+    // "15 dias": nome do material confirmado pelo cliente em 2026-11-27 (os PDFs mostram "Semana 1" e "Semana 2").
     offerName: "Planilhas de treino de 15 dias",
     // Resumo do conteúdo real dos 4 PDFs (public/downloads/planilhas/), lidos em 2026-11-27.
     bullets: [
@@ -585,6 +586,7 @@ export const site: SiteContent = {
       notifyLabel: "Avisar o Coach no WhatsApp",
       message:
         "Olá, Coach Khoury! Aqui é {nome}. Fiz o download da sua planilha de 15 dias de {planilha}, vou iniciar e qualquer dúvida te chamo aqui!",
+      phoneLine: "Meu WhatsApp: {whatsapp}",
       retryText: "O download não começou?",
       retryLabel: "Baixar de novo",
     },
