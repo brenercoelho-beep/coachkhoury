@@ -50,5 +50,5 @@ export function validateWaitlist(input: { name: string; whatsapp: string }): Wai
  * outro aparelho (ex.: WhatsApp Web de outro número) continua identificável.
  */
 export function buildWaitlistMessage(template: string, phoneLine: string, data: WaitlistData): string {
-  return `${template.replace("{nome}", data.name)}\n${phoneLine.replace("{whatsapp}", formatBrazilianPhone(data.whatsapp))}`;
+  return `${template.replace("{nome}", () => data.name)}\n${phoneLine.replace("{whatsapp}", () => formatBrazilianPhone(data.whatsapp))}`;
 }

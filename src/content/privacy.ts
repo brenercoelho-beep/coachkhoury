@@ -2,7 +2,7 @@ import { isPending, type MaybePending } from "./pending.ts";
 import { site } from "./site.ts";
 
 /*
- * Política de Privacidade, escrita a partir do funcionamento real do site em 2026-11-06: site estático
+ * Política de Privacidade, escrita a partir do funcionamento real do site em 2026-11-06 (material gratuito revisto em 2026-11-27): site estático
  * (Cloudflare Pages), sem banco de dados e sem formulário que envie dados ao site; os dados só saem quando o
  * próprio visitante abre o WhatsApp. Se o site passar a coletar dados (formulário, analytics, pixel), atualizar
  * antes. Recomendado: revisão por profissional jurídico (CLAUDE.md, seção 12).
@@ -29,7 +29,7 @@ function withLegal(build: (legal: { name: string; registry: string }) => string)
 
 export const privacy = {
   title: "Política de Privacidade",
-  reviewNotice: "Última atualização: 6 de novembro de 2026.",
+  reviewNotice: "Última atualização: 27 de novembro de 2026.",
   sections: [
     {
       title: "Quem é o responsável pelos seus dados",
@@ -44,7 +44,7 @@ export const privacy = {
     {
       title: "Como este site funciona",
       paragraphs: [
-        "Este site é estático: não tem cadastro, login, banco de dados nem formulário que envie informações para nós. O que você digita nas ferramentas, no configurador de planos e no pedido do material gratuito fica apenas no seu navegador e não é guardado pelo site.",
+        "Este site é estático: não tem cadastro, login, banco de dados nem formulário que envie informações para nós. O que você digita nas ferramentas, no configurador de planos e no material gratuito fica apenas no seu navegador e não é guardado pelo site.",
         "Seus dados só chegam até nós quando você decide abrir uma conversa no WhatsApp e enviar a mensagem.",
       ],
     },
@@ -52,7 +52,7 @@ export const privacy = {
       title: "Quais dados podem chegar até nós",
       paragraphs: [
         "Configurador de planos: as suas escolhas (plano, modalidade, quantidade de pessoas, frequência e valor-base), o nome da academia e, se você informar, o bairro ou a cidade. A busca de academias é feita no seu próprio aparelho, numa lista que faz parte do site. Tudo isso entra numa mensagem que aparece na tela antes de abrir o WhatsApp.",
-        "Material gratuito: o nome e o número de WhatsApp que você digitar entram numa mensagem pronta para o WhatsApp, para avisarmos quando a planilha estiver disponível.",
+        "Material gratuito: o nome e o número de WhatsApp que você digitar ficam só no seu navegador, enquanto a aba estiver aberta, para liberar os downloads das planilhas e montar a mensagem pronta para o WhatsApp (com o seu nome e a planilha baixada). Eles não são enviados ao site e só chegam até nós se você tocar em \"Avisar o Coach no WhatsApp\" e enviar a mensagem. Você pode apagá-los em \"Alterar dados\" ou fechando a aba.",
         "Ferramentas (IMC, estimativa de gordura corporal e gasto energético): peso, altura, idade, medidas e resultados são calculados só no seu navegador, não são enviados a ninguém e somem quando você fecha a ferramenta. O botão de WhatsApp do resultado abre uma mensagem padrão, sem nenhum desses números.",
         "Conversa no WhatsApp: o seu número, o nome do seu perfil e o que você escrever. O site não pede dados de saúde. Se, durante o atendimento, você contar algo sobre a sua saúde (por exemplo, uma lesão), essa informação será usada só para planejar o seu treino com segurança.",
       ],
@@ -60,7 +60,7 @@ export const privacy = {
     {
       title: "Para que usamos",
       paragraphs: [
-        "Para responder ao seu contato, enviar orçamentos, combinar e acompanhar os treinos e, se você pediu, avisar quando a planilha gratuita estiver disponível.",
+        "Para responder ao seu contato, enviar orçamentos, combinar e acompanhar os treinos e, se você nos avisou que baixou uma planilha gratuita, tirar as suas dúvidas sobre ela.",
         "Não vendemos seus dados e não os usamos para anúncios.",
       ],
     },
@@ -68,7 +68,7 @@ export const privacy = {
       title: "Base legal",
       paragraphs: [
         "Atendimento e orçamentos: execução de contrato e de procedimentos preliminares a pedido do próprio titular (art. 7º, V, da LGPD).",
-        "Aviso sobre a planilha gratuita: consentimento (art. 7º, I), dado quando você envia a mensagem pedindo para ser avisado. Você pode retirá-lo a qualquer momento.",
+        "Mensagem sobre a planilha gratuita: consentimento (art. 7º, I), dado quando você decide enviar a mensagem. Você pode retirá-lo a qualquer momento.",
         "Informações de saúde que você decidir compartilhar no atendimento: consentimento específico, para a finalidade de planejar o seu treino (art. 11, I).",
         "Dados técnicos de acesso tratados pela hospedagem: legítimo interesse em manter o site no ar e protegido (art. 7º, IX).",
       ],
@@ -96,6 +96,7 @@ export const privacy = {
       title: "Cookies e rastreamento",
       paragraphs: [
         "Este site não usa cookies de rastreamento, pixels de anúncios nem ferramentas de análise de marketing. Se isso mudar, eles só serão ativados depois do seu consentimento e esta política será atualizada antes.",
+        "O material gratuito usa o armazenamento da sessão do navegador (sessionStorage), que não é um cookie de rastreamento: guarda o nome e o WhatsApp só neste aparelho, para não pedir de novo se você baixar outra planilha, e é apagado quando a aba é fechada.",
       ],
     },
     {

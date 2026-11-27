@@ -1,29 +1,33 @@
-# Como inserir a planilha gratuita
+# Como trocar ou incluir as planilhas gratuitas
 
-Hoje a seção "Material gratuito" mostra **"Em breve"**, com um formulário (nome + WhatsApp) que abre o WhatsApp do
-Coach com a mensagem pré-preenchida. Quando a planilha chegar:
+A seção "Material gratuito" oferece **4 planilhas de 15 dias** (Musculação e Cross Training, feminina e masculina).
+A pessoa informa nome e WhatsApp, escolhe Feminino/Masculino, baixa a planilha e pode avisar o Coach no WhatsApp com a
+mensagem pronta. Nome e WhatsApp ficam só no navegador (sessionStorage); nada é enviado ao site.
 
-## Passo a passo
+## Onde fica cada coisa
 
-1. **Coloque o arquivo** em `public/downloads/` com este nome exato:
-   `planilha-treino-14-dias.pdf`
-   - Outro nome ou formato (ex.: `.xlsx`): ajuste `PLANILHA_ARQUIVO` e `PLANILHA_NOME_DOWNLOAD` no arquivo do passo 2.
-2. **Ligue a flag** em `src/config/planilha.ts`:
-   ```ts
-   export const PLANILHA_DISPONIVEL = true;
-   ```
+| O quê | Arquivo |
+|---|---|
+| Lista das planilhas (título, público, modalidade, arquivo, nome do download) e a flag `PLANILHAS_DISPONIVEIS` | `src/config/planilha.ts` |
+| Arquivos | `public/downloads/planilhas/` |
+| Textos da seção, "O que você recebe" e a mensagem do WhatsApp | `src/content/site.ts` (`leadMagnet`) |
+
+## Trocar uma planilha
+
+1. Substitua o arquivo em `public/downloads/planilhas/` mantendo o mesmo nome (ex.:
+   `planilha-15-dias-musculacao-feminina.pdf`). Outro nome ou formato (ex.: `.xlsx`): ajuste `href` e `downloadName`
+   da planilha em `src/config/planilha.ts`.
+2. Se o conteúdo mudou, revise `leadMagnet.bullets` ("O que você recebe") em `src/content/site.ts`.
 3. **Gere o build e publique de novo** (`npm run build` e o deploy de sempre). A página é estática: a troca só aparece
    no site publicado depois de um novo build.
-4. **Confira no site publicado**: a seção mostra "Baixar planilha gratuita", e o arquivo baixa ao clicar.
-
-Pronto. Não é preciso mexer em mais nada.
 
 ## Bom saber
 
-- **Flag `true` sem o arquivo** (ou com o nome errado): a seção continua em "Em breve" e o build mostra um aviso
-  `[material-gratuito] PLANILHA_DISPONIVEL = true, mas public/... não existe`. O site nunca publica um link quebrado.
-- **Para voltar ao "Em breve"**: `PLANILHA_DISPONIVEL = false` e novo build.
-- **Opcional:** o bloco "O que você recebe" só aparece quando o conteúdo da planilha for informado em `src/content/site.ts`
-  (`leadMagnet.bullets`, hoje pendente). Exemplo: `bullets: ["Treinos de 14 dias…", "Para iniciantes…"],`.
-- **Arquivos em `public/` são públicos:** quem tiver o link baixa direto. Para material gratuito, isso é aceitável.
-- **Avisar quem pediu primeiro:** as mensagens chegam no WhatsApp do Coach; o site não guarda essa lista.
+- **Arquivo faltando** (ou com o nome errado): essa planilha some da seção e o build mostra o aviso
+  `[material-gratuito] public/... não existe`. O site nunca publica um link quebrado. Sem nenhum arquivo, a seção volta
+  para "Em breve" (lista de espera pelo WhatsApp).
+- **Para voltar ao "Em breve"**: `PLANILHAS_DISPONIVEIS = false` e novo build.
+- **Arquivos em `public/` são públicos:** quem tiver o link baixa direto, sem passar pelo formulário. Para material
+  gratuito, isso é aceitável.
+- **Contatos:** o site não guarda lista de quem baixou. O Coach só recebe o contato de quem enviar a mensagem no
+  WhatsApp.

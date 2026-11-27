@@ -531,32 +531,70 @@ export interface ToolsContent extends SectionIntro {
   cta: Cta;
 }
 
+export type PlanilhaAudience = "feminino" | "masculino";
+export type PlanilhaModality = "musculacao" | "cross-training";
+
+/** Uma planilha gratuita (lista em src/config/planilha.ts). */
+export interface Planilha {
+  id: string;
+  /** Nome completo, usado na mensagem do WhatsApp (ex.: "Musculação Feminina"). */
+  title: string;
+  audience: PlanilhaAudience;
+  modality: PlanilhaModality;
+  /** Caminho público (ex.: "/downloads/planilhas/x.pdf" → public/downloads/planilhas/x.pdf). */
+  href: string;
+  /** Nome sugerido ao navegador no download. */
+  downloadName: string;
+}
+
+/** Campos do formulário nome + WhatsApp (lista de espera e liberação das planilhas). */
+export interface LeadFormFields {
+  nameLabel: string;
+  whatsappLabel: string;
+  whatsappHint: string;
+  submitLabel: string;
+  /** Finalidade no ponto de coleta (LGPD). */
+  notice: string;
+}
+
 /**
- * Material gratuito. Com `PLANILHA_DISPONIVEL` (src/config/planilha.ts) e o PDF em `public/downloads/`, vira download
- * direto; senão, estado "Em breve" com lista de espera pelo WhatsApp. Ver docs/COMO-INSERIR-PLANILHA.md.
+ * Material gratuito. Com `PLANILHAS_DISPONIVEIS` (src/config/planilha.ts) e os arquivos em `public/downloads/planilhas/`:
+ * nome + WhatsApp liberam os downloads; senão, estado "Em breve" com lista de espera pelo WhatsApp.
+ * Ver docs/COMO-INSERIR-PLANILHA.md.
  */
 export interface LeadMagnetContent extends SectionIntro {
   enabled: boolean;
   offerName: string;
   bullets: MaybePending<string[]>;
-  file: {
-    /** Caminho público (ex.: "/downloads/planilha.pdf" → public/downloads/planilha.pdf). */
-    href: string;
-    /** Nome sugerido ao navegador no download. */
-    downloadName: string;
+  /** Planilhas disponíveis: formulário de liberação, cartões de download e aviso ao Coach. */
+  downloads: {
+    /** Etapa 1 (antes de liberar). */
+    unlock: LeadFormFields & { text: string };
+    /** Título após liberar; "{nome}" é trocado pelo primeiro nome. */
+    unlockedTitle: string;
+    unlockedText: string;
+    /** Botão para trocar nome/WhatsApp guardados nesta visita. */
+    changeData: string;
+    /** Rótulo do seletor Feminino / Masculino. */
+    audienceLabel: string;
+    audiences: Record<PlanilhaAudience, { label: string; adjective: string }>;
+    modalities: Record<PlanilhaModality, { label: string; description: string }>;
+    duration: string;
+    downloadLabel: string;
+    downloadedLabel: string;
+    /** Etapa 3. "{planilha}" é trocado pelo `title` da planilha. */
+    startedTitle: string;
+    startedText: string;
+    notifyLabel: string;
+    /** Mensagem do WhatsApp; "{nome}" e "{planilha}" são trocados. */
+    message: string;
+    retryText: string;
+    retryLabel: string;
   };
-  /** Botão do estado disponível (download direto do arquivo). */
-  downloadLabel: string;
-  /** Estado "Em breve" (planilha ainda não publicada): lista de espera pelo WhatsApp. */
-  comingSoon: {
+  /** Estado "Em breve" (nenhuma planilha publicada): lista de espera pelo WhatsApp. */
+  comingSoon: LeadFormFields & {
     eyebrow: string;
     text: string;
-    nameLabel: string;
-    whatsappLabel: string;
-    whatsappHint: string;
-    submitLabel: string;
-    /** Finalidade no ponto de coleta (LGPD): os dados só vão na mensagem que a pessoa envia. */
-    notice: string;
     /** Mensagem do WhatsApp; "{nome}" é trocado pelo nome digitado. */
     message: string;
     /** Linha acrescentada à mensagem; "{whatsapp}" é trocado pelo número digitado. */

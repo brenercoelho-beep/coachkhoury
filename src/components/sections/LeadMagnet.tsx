@@ -1,27 +1,42 @@
-import { PLANILHA_DISPONIVEL } from "@/config/planilha";
+import { PLANILHAS, PLANILHAS_DISPONIVEIS } from "@/config/planilha";
 import { isPending } from "@/content/pending";
 import { site } from "@/content/site";
-import { publicFileExists } from "@/lib/public-file";
+import { publicFileSize } from "@/lib/public-file";
 import { WaitlistForm } from "@/components/forms/WaitlistForm";
+import { FreeDownloads, type AvailablePlanilha } from "@/components/sections/FreeDownloads";
 import { PendingInline } from "@/components/ui/Pending";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 
+const PRIVACY_HREF = "/politica-de-privacidade";
+
+/** Planilhas cujo arquivo existe em public/ no build; avisa no build a que faltar (nunca publica link quebrado). */
+async function availablePlanilhas(): Promise<AvailablePlanilha[]> {
+  if (!PLANILHAS_DISPONIVEIS) return [];
+  const found = await Promise.all(
+    PLANILHAS.map(async (planilha) => {
+      const size = await publicFileSize(planilha.href);
+      if (size === null) {
+        console.warn(`[material-gratuito] public${planilha.href} não existe: "${planilha.title}" fica fora da seção.`);
+        return null;
+      }
+      const extension = planilha.href.split(".").pop()?.toUpperCase() ?? "";
+      return { ...planilha, fileLabel: `${extension} · ${Math.max(1, Math.round(size / 1024))} KB` };
+    }),
+  );
+  return found.filter((planilha) => planilha !== null);
+}
+
 /**
- * Material gratuito. Disponível = flag PLANILHA_DISPONIVEL (src/config/planilha.ts) E arquivo presente em public/,
- * conferidos no build (a página é estática). Disponível: botão de download. Senão: "Em breve" com lista de espera
- * pelo WhatsApp. Ver docs/COMO-INSERIR-PLANILHA.md.
+ * Material gratuito. Disponível = flag PLANILHAS_DISPONIVEIS (src/config/planilha.ts) E pelo menos um arquivo presente
+ * em public/, conferidos no build (a página é estática): nome + WhatsApp liberam os downloads. Senão: "Em breve" com
+ * lista de espera pelo WhatsApp. Ver docs/COMO-INSERIR-PLANILHA.md.
  */
 export async function LeadMagnet() {
   const { leadMagnet: lead } = site;
   if (!lead.enabled) return null;
   const titleId = `${lead.id}-title`;
-  const fileFound = await publicFileExists(lead.file.href);
-  const available = PLANILHA_DISPONIVEL && fileFound;
-  if (PLANILHA_DISPONIVEL && !fileFound) {
-    // Aviso no build: flag ligada sem o arquivo. A seção segue em "Em breve" para não publicar um link quebrado.
-    console.warn(`[material-gratuito] PLANILHA_DISPONIVEL = true, mas public${lead.file.href} não existe. Seção mantida em "Em breve".`);
-  }
+  const planilhas = await availablePlanilhas();
   const whatsapp = site.contact.whatsapp;
 
   return (
@@ -50,20 +65,16 @@ export async function LeadMagnet() {
 
         <Reveal delay={100} className="lg:col-span-6 lg:col-start-7">
           <div className="relative rounded-sm border border-line bg-surface-raised p-6 md:p-10">
-            {available ? (
-              <>
-                <h3 className="font-display text-subtitle">{lead.offerName}</h3>
-                <a
-                  href={lead.file.href}
-                  download={lead.file.downloadName}
-                  className="mt-8 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-sm bg-brand px-6 py-3 font-bold text-on-brand transition-colors duration-200 hover:bg-white hover:text-black sm:w-auto"
-                >
-                  <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 16.5h12" strokeLinecap="square" />
-                  </svg>
-                  {lead.downloadLabel}
-                </a>
-              </>
+            {isPending(whatsapp) ? (
+              <PendingInline item={whatsapp} />
+            ) : planilhas.length > 0 ? (
+              <FreeDownloads
+                content={lead.downloads}
+                offerName={lead.offerName}
+                planilhas={planilhas}
+                whatsapp={whatsapp}
+                privacyHref={PRIVACY_HREF}
+              />
             ) : (
               <>
                 {/* Texto claro: o vermelho sobre o cartão (#171717) dá 4,48:1, abaixo do AA; o ponto vermelho mantém a cor. */}
@@ -74,11 +85,7 @@ export async function LeadMagnet() {
                 <h3 className="font-display mt-4 text-subtitle">{lead.offerName}</h3>
                 <p className="mt-3 leading-relaxed text-fg-muted">{lead.comingSoon.text}</p>
                 <div className="mt-8">
-                  {isPending(whatsapp) ? (
-                    <PendingInline item={whatsapp} />
-                  ) : (
-                    <WaitlistForm content={lead.comingSoon} whatsapp={whatsapp} privacyHref="/politica-de-privacidade" />
-                  )}
+                  <WaitlistForm content={lead.comingSoon} whatsapp={whatsapp} privacyHref={PRIVACY_HREF} />
                 </div>
               </>
             )}

@@ -1,5 +1,3 @@
-import { pending } from "./pending.ts";
-import { PLANILHA_ARQUIVO, PLANILHA_NOME_DOWNLOAD } from "../config/planilha.ts";
 import type { SiteContent, StudentVideo } from "./types.ts";
 
 /*
@@ -39,7 +37,7 @@ const studentVideos: StudentVideo[] = [
  * Conteúdo do Coach Khoury.
  * Fontes: identidade visual oficial (docs/identidade-visual/khoury.pdf) e briefing do cliente.
  * Textos de copy são propostas iniciais a validar com o Coach; não contêm números, resultados
- * ou promessas. Tudo que ainda não foi fornecido está marcado com `pending(...)`.
+ * ou promessas. O que faltar do cliente deve ser marcado com `pending(...)` (src/content/pending.ts).
  */
 export const site: SiteContent = {
   locale: "pt-BR",
@@ -543,14 +541,52 @@ export const site: SiteContent = {
   leadMagnet: {
     id: "material-gratuito",
     eyebrow: "Material gratuito",
-    title: "14 dias para sair da indecisão",
-    intro: "Comece com um plano de treino gratuito e dê o primeiro passo para construir sua rotina.",
+    title: "15 dias para sair da indecisão",
+    intro:
+      "Quatro planilhas gratuitas, de Musculação e de Cross Training, nas versões feminina e masculina. Escolha a sua e dê o primeiro passo para construir sua rotina.",
     enabled: true,
-    offerName: "Planilha de treino de 14 dias",
-    bullets: pending("[CONTEÚDO DA PLANILHA DE 14 DIAS — o que a pessoa recebe e para qual nível]"),
-    // Arquivo e disponibilidade: src/config/planilha.ts (flag PLANILHA_DISPONIVEL). Ver docs/COMO-INSERIR-PLANILHA.md.
-    file: { href: PLANILHA_ARQUIVO, downloadName: PLANILHA_NOME_DOWNLOAD },
-    downloadLabel: "Baixar planilha gratuita",
+    offerName: "Planilhas de treino de 15 dias",
+    // Resumo do conteúdo real dos 4 PDFs (public/downloads/planilhas/), lidos em 2026-11-27.
+    bullets: [
+      "Duas semanas de treino organizadas dia a dia, com séries, repetições e tempos.",
+      "Musculação: máquinas, cabos, barra e halteres, com exercícios combinados em sequência e trabalho de abdômen e core.",
+      "Cross Training: força e levantamento olímpico com cargas em percentual, mais treinos nos formatos AMRAP, EMOM e For Time.",
+      "Trazem movimentos técnicos e cargas de referência: ajuste tudo ao seu nível antes de começar e, na dúvida, fale com o Coach.",
+    ],
+    // Arquivos e disponibilidade: src/config/planilha.ts. Ver docs/COMO-INSERIR-PLANILHA.md.
+    downloads: {
+      unlock: {
+        text: "Informe seu nome e WhatsApp para liberar as quatro planilhas.",
+        nameLabel: "Nome",
+        whatsappLabel: "WhatsApp",
+        whatsappHint: "Com DDD, ex.: (62) 99999-8888.",
+        submitLabel: "Liberar minhas planilhas",
+        notice:
+          "Seus dados não são enviados ao site: ficam só neste navegador, para liberar os downloads e montar a mensagem para o Coach, que você decide se envia.",
+      },
+      unlockedTitle: "Planilhas liberadas, {nome}.",
+      unlockedText: "Escolha a versão e baixe quantas quiser.",
+      changeData: "Não é você? Alterar dados",
+      audienceLabel: "Versão",
+      audiences: {
+        feminino: { label: "Feminino", adjective: "Feminina" },
+        masculino: { label: "Masculino", adjective: "Masculina" },
+      },
+      modalities: {
+        musculacao: { label: "Musculação", description: "Máquinas, cabos, barra e halteres, com abdômen e core." },
+        "cross-training": { label: "Cross Training", description: "Força, levantamento olímpico e treinos AMRAP, EMOM e For Time." },
+      },
+      duration: "15 dias",
+      downloadLabel: "Baixar planilha",
+      downloadedLabel: "Baixada",
+      startedTitle: "Download iniciado: {planilha}.",
+      startedText: "Avise o Coach que você vai começar. A mensagem já vai pronta, é só enviar.",
+      notifyLabel: "Avisar o Coach no WhatsApp",
+      message:
+        "Olá, Coach Khoury! Aqui é {nome}. Fiz o download da sua planilha de 15 dias de {planilha}, vou iniciar e qualquer dúvida te chamo aqui!",
+      retryText: "O download não começou?",
+      retryLabel: "Baixar de novo",
+    },
     comingSoon: {
       eyebrow: "Em breve",
       text: "A planilha está sendo finalizada. Deixe seu nome e WhatsApp para receber primeiro, assim que ela sair.",

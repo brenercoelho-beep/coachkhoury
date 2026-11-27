@@ -132,9 +132,12 @@ Quando `content.hero.intro` existe, `Hero.tsx` envolve o conteúdo do hero com `
 
 O site é exportado como **estático** (`output: "export"` no `next.config.ts`; `npm run build` gera `out/`) e
 publicado no Cloudflare Pages. Não há servidor, rotas de API, banco de dados nem envio de dados ao site:
-- **Material gratuito "Em breve"** (`WaitlistForm`, `lib/waitlist.ts`): valida nome e WhatsApp no navegador e abre o
-  WhatsApp do Coach com a mensagem pronta. Com `PLANILHA_DISPONIVEL` e o PDF em `public/downloads/`, a seção vira
-  download direto (`lib/public-file.ts` confere o arquivo no build).
+- **Material gratuito** (`config/planilha.ts`, `FreeDownloads`, `LeadForm`, `lib/free-downloads.ts`): com
+  `PLANILHAS_DISPONIVEIS` e os arquivos em `public/downloads/planilhas/` (conferidos no build por `lib/public-file.ts`),
+  nome + WhatsApp validados no navegador liberam os downloads (guardados só no sessionStorage), com seletor
+  Feminino/Masculino; depois do download, um botão abre o WhatsApp do Coach com a mensagem pronta. Sem nenhum arquivo,
+  volta ao "Em breve" (`WaitlistForm`, `lib/waitlist.ts`), que abre o WhatsApp com o pedido de aviso. Ver
+  `docs/COMO-INSERIR-PLANILHA.md`.
 - **Configurador de planos**: busca local de academias e mensagem pronta para o WhatsApp (`docs/localizacao.md`).
 - **Cabeçalhos de segurança**: `public/_headers` (o `headers()` do Next não existe em export estático).
 
