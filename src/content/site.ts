@@ -65,10 +65,10 @@ export const site: SiteContent = {
   },
 
   seo: {
-    url: "https://coachkhoury.com",
-    title: "Coach Khoury | Personal trainer e programas de treino",
+    url: "https://khourytreinador.com",
+    title: "Coach Khoury | Personal trainer em Goiânia",
     description:
-      "Treinamento para quem busca qualidade de vida, estética, saúde ou performance, com o Coach Khoury: treino particular personalizado ou programa de treino on-line.",
+      "Quem é bom em desculpas não é bom em mais nada. Treine com o Coach Khoury: saúde, estética e performance em Goiânia.",
     // Ligado em 2026-11-06: sem placeholder visível (o conteúdo pendente da planilha não aparece na página).
     indexable: true,
   },

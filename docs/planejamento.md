@@ -59,7 +59,7 @@ Lista viva: `npm run check:content`. Resumo:
   regra de preço por distância (outro box/academia). Conteúdo da planilha de 14 dias.
 - Prova social real e autorizada (antes/depois, depoimentos, vídeos, números com fonte).
 - Texto jurídico da política (base legal, operadores, retenção), revisado por advogado.
-- Fontes oficiais (se houver). Domínio (`site.seo.url` = https://coachkhoury.com), favicon e imagem Open Graph: feitos em 2026-11-06.
+- Fontes oficiais (se houver). Domínio (`site.seo.url` = https://khourytreinador.com, definido em 2026-12-01; antes coachkhoury.com), favicon e imagem Open Graph: feitos em 2026-11-06.
 
 ## 6. Copy proposta (a validar com o Coach)
 
