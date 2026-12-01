@@ -4,7 +4,7 @@ import { PlanBuilder } from "@/components/plans/PlanBuilder";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 
-/** Planos e valores: título e foto editorial (servidor) + configurador em etapas (cliente). */
+/** Planos e experiências: título e foto editorial (servidor) + configurador em etapas (cliente). */
 export function Plans() {
   const { plans, contact, finalCta } = site;
   const { photo } = plans;
@@ -26,6 +26,7 @@ export function Plans() {
             eyebrow={plans.eyebrow}
             title={plans.title}
             intro={plans.intro}
+            eyebrowPlacement={plans.eyebrowPlacement}
             className={photo ? "lg:max-w-xl" : ""}
           />
         </Reveal>

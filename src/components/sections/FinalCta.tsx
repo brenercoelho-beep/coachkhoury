@@ -7,6 +7,19 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { PendingBlock } from "@/components/ui/Pending";
 import { Reveal } from "@/components/ui/Reveal";
 
+/** O navegador quebra linha depois de hífen ("USE-" / "A"); palavras com hífen ficam inteiras. */
+function NoHyphenBreak({ text }: { text: string }) {
+  return text.split(/(\S+-\S+)/).map((part, index) =>
+    part.includes("-") ? (
+      <span key={index} className="whitespace-nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 /**
  * Única seção em vermelho: retoma o fundo da peça oficial da marca, no fechamento da página.
  * Com foto, ela ocupa a direita do desktop com borda seca (degradê sobre o vermelho viraria filtro)
@@ -29,8 +42,21 @@ export function FinalCta() {
         className={`container-page relative grid gap-12 lg:grid-cols-12 lg:items-center ${photo ? "editorial-after-split" : ""}`}
       >
         <Reveal className={photo ? "lg:col-span-7 lg:pr-10" : "lg:col-span-8"}>
-          <h2 id={titleId} className="font-display text-title text-balance">
-            {finalCta.title}
+          {/* Três frases longas em caixa alta: tamanho do slogan do hero, para cada uma quebrar no máximo em duas. */}
+          <h2 id={titleId} className="font-display text-hero text-balance">
+            {finalCta.titleLines.map((line, index) => (
+              <span key={index} className="block not-first:mt-3">
+                {line.map((segment, segmentIndex) =>
+                  typeof segment === "string" ? (
+                    <NoHyphenBreak key={segmentIndex} text={segment} />
+                  ) : (
+                    <em key={segmentIndex} className="pr-[0.08em]">
+                      {segment.em}
+                    </em>
+                  ),
+                )}
+              </span>
+            ))}
           </h2>
           <p className="mt-6 max-w-2xl text-lead font-medium text-pretty">{finalCta.text}</p>
           <div className="mt-10">

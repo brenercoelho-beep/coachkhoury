@@ -20,7 +20,13 @@ export function Objectives() {
 
       <div className={`container-page grid gap-14 lg:grid-cols-12 lg:gap-10 ${photo ? "editorial-overlap" : ""}`}>
         <Reveal className={column ?? "lg:col-span-4"}>
-          <SectionHeader titleId={titleId} eyebrow={objectives.eyebrow} title={objectives.title} intro={objectives.intro} />
+          <SectionHeader
+            titleId={titleId}
+            eyebrow={objectives.eyebrow}
+            title={objectives.title}
+            intro={objectives.intro}
+            quote={objectives.quote}
+          />
         </Reveal>
 
         <ol className={`border-t border-line ${column ?? "lg:col-span-8"}`}>
@@ -34,7 +40,15 @@ export function Objectives() {
                   <h3 className="font-display text-subtitle transition-transform duration-300 ease-out md:group-hover:translate-x-2">
                     {item.title}
                   </h3>
-                  <p className="max-w-md leading-relaxed text-fg-muted">{item.description}</p>
+                  {Array.isArray(item.description) ? (
+                    <ul className="max-w-md list-disc space-y-2 pl-5 leading-relaxed text-fg-muted marker:text-accent-text">
+                      {item.description.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="max-w-md leading-relaxed text-fg-muted">{item.description}</p>
+                  )}
                 </article>
               </Reveal>
             </li>

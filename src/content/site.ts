@@ -68,7 +68,7 @@ export const site: SiteContent = {
     url: "https://coachkhoury.com",
     title: "Coach Khoury | Personal trainer e programas de treino",
     description:
-      "Treino sem enrolação para estética, saúde e alta performance. Acompanhamento particular com o Coach Khoury ou programas de treino estruturados.",
+      "Treinamento para quem busca qualidade de vida, estética, saúde ou performance, com o Coach Khoury: treino particular personalizado ou programa de treino on-line.",
     // Ligado em 2026-11-06: sem placeholder visível (o conteúdo pendente da planilha não aparece na página).
     indexable: true,
   },
@@ -124,9 +124,12 @@ export const site: SiteContent = {
     },
     eyebrow: "Coach Khoury",
     titleLines: ["QUEM É BOM EM DESCULPAS,", "NÃO É BOM EM MAIS NADA."],
-    lead: "Treinamento para quem busca estética, saúde e alta performance. Escolha o acompanhamento particular com o Coach Khoury ou siga um programa de treino estruturado.",
+    // Texto de apoio e citação pedidos pelo Coach em 2026-12-01.
+    lead: "Treinamento para quem busca qualidade de vida, estética, saúde ou performance. Do treinamento particular personalizado ao programa de treino on-line estruturado pessoalmente.",
+    quote:
+      "Objetivo, certeiro e sem enrolação. Se você está nessa página é porque quer resultados. Então pare de arrumar desculpas e arrume um motivo!",
     primaryCta: { label: "VER RESULTADOS", href: "/#depoimentos" },
-    secondaryCta: { label: "PLANOS E VALORES", href: "/#orcamento" },
+    secondaryCta: { label: "PLANOS E EXPERIÊNCIAS", href: "/#orcamento" },
     media: {
       kind: "video",
       src: "/media/khoury/video/khoury-training-web-8s.mp4",
@@ -149,22 +152,33 @@ export const site: SiteContent = {
       alt: "",
       position: { mobile: "55% 18%", desktop: "55% 28%" },
     },
-    title: "É a saúde. A estética é uma consequência.",
+    // Sem título grande: "Objetivos" vira o h2 e o parágrafo do Coach (2026-12-01) assume o destaque.
+    intro:
+      "Meu objetivo com cada aluno é trazer o melhor do treinamento com o resultado esperado, tirando o aluno da dor e trazendo resultados satisfatórios e duradouros.",
+    quote:
+      "Não se engane! Não existe essa tal de MOTIVAÇÃO! Motivação vem de RESULTADOS, e resultados vêm de trabalho duro, esforço e persistência.",
+    // Textos dos cards enviados pelo Coach em 2026-12-01.
     items: [
       {
         title: "Saúde",
         description:
-          "Para você que busca mais qualidade de vida e quer realizar suas tarefas diárias com tranquilidade e independência.",
+          "Trabalhar no sentido de trazer os benefícios do treinamento para a vida cotidiana do aluno. Melhorar os indicadores de dor e metabólicos, assim como benefícios indiretos, como melhora do sono, da energia diária e da sua relação com o próprio corpo.",
       },
       {
         title: "Grupos especiais",
-        // Texto ajustado em 2026-11-06 para não prometer resultado terapêutico; a confirmar com o Coach.
-        description:
-          "Reabilitação ortopédica, treino seguro para quem tem restrições cardíacas, com liberação médica, gestantes, idosos e treino adaptado para quem está voltando de lesão, com segurança e sem colocar a saúde em risco.",
+        // Texto do Coach dividido nos ";" originais, sem mudar as palavras, para o card não ficar desproporcional.
+        description: [
+          "Reabilitação ortopédica e cardíaca;",
+          "treino adaptado para quem tem restrições cardíacas, com protocolos seguros e liberação médica;",
+          "trabalho voltado para a segurança da gestante e do bebê nas diferentes fases da gravidez;",
+          "melhora da qualidade de vida de idosos, com ganhos de autonomia e independência nas tarefas cotidianas, aumento da massa muscular e saúde vascular;",
+          "e treino adaptado para quem está voltando às atividades depois de lesão ortopédica ou cirurgia, com segurança e sem colocar a saúde em risco.",
+        ],
       },
       {
         title: "Estética",
-        description: "Para quem quer conquistar o tão desejado shape.",
+        description:
+          "Para você que deseja conquistar o tão sonhado “shape”. Treinos intensos, periodizados para seus objetivos pessoais, com tratamento exclusivo de nuances adaptativas.",
       },
     ],
   },
@@ -232,9 +246,10 @@ export const site: SiteContent = {
   },
 
   plans: {
-    // Âncora estável do item "Orçamento" do menu e do botão "Planos e valores" do hero.
+    // Âncora estável do item "Orçamento" do menu e do botão "Planos e experiências" do hero.
     id: "orcamento",
-    eyebrow: "Planos & experiências",
+    eyebrow: "Orçamento",
+    eyebrowPlacement: "below",
     // Musculação 01 (rosca no cabo, câmera baixa; rosto em ~25% da altura).
     photo: {
       src: "/media/khoury/images/khoury-musculacao-01.jpeg",
@@ -243,8 +258,9 @@ export const site: SiteContent = {
       alt: "",
       position: { mobile: "40% 22%", desktop: "40% 28%" },
     },
-    title: "Orçamento",
-    intro: "Você não está apenas escolhendo um plano. Você está construindo sua experiência de treino.",
+    title: "Planos e experiências",
+    intro:
+      "Você não está apenas escolhendo um plano, está escolhendo o seu futuro. Não trate seu corpo como promoção de final de ano: ele é um templo e necessita de cuidados o ano todo.",
     stages: ["Método", "Formato", "Treino", "Plano", "Resultado"],
     prompts: {
       method: "Escolha como você quer treinar.",
@@ -614,9 +630,13 @@ export const site: SiteContent = {
       alt: "",
       position: { mobile: "40% 22%", desktop: "42% 30%" },
     },
-    // Slogan e texto do cliente, pedidos para este card em 2026-10-09.
-    title: "Venha por metas e não por necessidade!",
-    text: "Não espere seu médico mandar fazer atividades físicas. Venha enquanto você tem liberdade de escolha.",
+    // Título e texto do Coach, pedidos em 2026-12-01 (o título é escrito em caixa alta, como o slogan do hero).
+    titleLines: [
+      ["SEU CORPO NÃO É UMA MÁQUINA:"],
+      ["#MÁQUINA: USE-A E PERCA-A"],
+      ["#CORPO HUMANO: USE-O ", { em: "OU" }, " PERCA-O"],
+    ],
+    text: "Seu corpo não foi feito para ficar parado! A melhor hora para começar a atividade física é agora! Não adie o inadiável. Cada dia que você dá uma desculpa para a sua saúde é um dia a menos de qualidade de vida. Não deixe pra se arrepender depois, faça uma escolha melhor por você e pelos seus entes que te amam!",
     cta: { label: "Falar com o Coach Khoury", intent: "general" },
   },
 

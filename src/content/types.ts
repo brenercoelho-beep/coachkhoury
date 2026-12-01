@@ -137,6 +137,8 @@ export interface HeroContent {
   /** Cada item vira uma linha do título, animada em sequência. */
   titleLines: string[];
   lead: string;
+  /** Frase do Coach logo abaixo do texto de apoio, em estilo de citação (Quote.tsx). Opcional. */
+  quote?: string;
   primaryCta: Cta;
   secondaryCta: Cta;
   media: MaybePending<HeroMedia>;
@@ -159,14 +161,21 @@ export interface SectionIntro {
   eyebrow: string;
   title: string;
   intro?: string;
+  /** Frase do Coach abaixo do texto de abertura, em estilo de citação (Quote.tsx). Opcional. */
+  quote?: string;
+  /** "below": o rótulo (eyebrow) aparece logo abaixo do título, e não acima. Padrão: "above". */
+  eyebrowPlacement?: "above" | "below";
 }
 
 export interface ObjectiveItem {
   title: string;
-  description: string;
+  /** Uma lista vira lista com marcadores (texto longo, como o de Grupos especiais). */
+  description: string | string[];
 }
 
-export interface ObjectivesContent extends SectionIntro {
+/** Sem `title`, o próprio rótulo (eyebrow) vira o h2 da seção e o texto de abertura assume o destaque. */
+export interface ObjectivesContent extends Omit<SectionIntro, "title"> {
+  title?: string;
   items: ObjectiveItem[];
   photo?: SectionPhoto;
 }
@@ -609,9 +618,13 @@ export interface LeadMagnetContent extends SectionIntro {
   };
 }
 
+/** Trecho de uma linha de título; `{ em }` sai em itálico (ex.: o "OU" da chamada final). */
+export type TitleSegment = string | { em: string };
+
 export interface FinalCtaContent {
   id: string;
-  title: string;
+  /** Cada item é uma linha do título, formada por trechos. */
+  titleLines: TitleSegment[][];
   text: string;
   cta: Cta;
   photo?: SectionPhoto;

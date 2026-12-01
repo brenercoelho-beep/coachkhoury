@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { site } from "@/content/site";
 import { siteCta } from "@/lib/site-cta";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { Quote } from "@/components/ui/Quote";
 import { HeroIntro } from "@/components/media/HeroIntro";
 import { HeroMedia } from "@/components/media/HeroMedia";
 
@@ -30,9 +31,12 @@ export function Hero() {
 
         <span aria-hidden="true" className="hero-rule mt-8 block h-1 w-24 bg-brand" />
 
-        <p className="hero-fade mt-8 max-w-xl text-lead text-fg-muted text-pretty">{hero.lead}</p>
+        {/* Com a citação, os respiros encolhem no mobile para os botões não descerem demais. */}
+        <p className="hero-fade mt-6 max-w-xl text-lead text-fg-muted text-pretty md:mt-8">{hero.lead}</p>
 
-        <div className="hero-fade mt-10 flex flex-col gap-3 [--fade-delay:350ms] sm:flex-row">
+        {hero.quote && <Quote text={hero.quote} className="hero-fade mt-5 [--fade-delay:250ms] md:mt-6" />}
+
+        <div className="hero-fade mt-8 flex md:mt-10 flex-col gap-3 [--fade-delay:350ms] sm:flex-row">
           <ButtonLink cta={siteCta(hero.primaryCta)} />
           <ButtonLink cta={siteCta(hero.secondaryCta)} variant="secondary" />
         </div>
